@@ -8,6 +8,8 @@ import time
 import sys
 from pathlib import Path
 
+ROOT = Path(__file__).resolve().parents[1]
+
 def print_header():
     print("""
 ╔═══════════════════════════════════════════════════════════════╗
@@ -106,7 +108,7 @@ def check_frontend_pages():
         "upload.html",
     ]
     
-    frontend_dir = Path("NETRA_TAX/frontend")
+    frontend_dir = ROOT / "NETRA_TAX/frontend"
     
     if not frontend_dir.exists():
         print("  ❌ Frontend directory not found")
@@ -133,7 +135,7 @@ def check_javascript_files():
         "css/style.css",
     ]
     
-    frontend_dir = Path("NETRA_TAX/frontend")
+    frontend_dir = ROOT / "NETRA_TAX/frontend"
     all_exist = True
     
     for file in js_files:
@@ -159,7 +161,7 @@ def check_model_and_data():
     
     all_exist = True
     for file_path, description in files_to_check:
-        full_path = Path(file_path)
+        full_path = ROOT / file_path
         if full_path.exists():
             size_mb = full_path.stat().st_size / (1024 * 1024)
             print(f"  ✅ {description} ({size_mb:.1f} MB)")
@@ -264,7 +266,7 @@ def generate_final_report(results):
         for check_name, result in checks.items():
             if not result:
                 print(f"   - {check_name}")
-        print("\nSee QUICK_START.md for troubleshooting steps")
+        print("\nSee docs/RUN_NETRA.md for troubleshooting steps")
     
     print("\n" + "="*70)
 
@@ -289,8 +291,8 @@ def main():
     generate_final_report(results)
     
     print("\n📚 For more information, see:")
-    print("   - QUICK_START.md (5-minute setup)")
-    print("   - INTEGRATION_GUIDE.md (full integration)")
+    print("   - docs/RUN_NETRA.md (5-minute setup)")
+    print("   - docs/README.md (documentation index)")
     print("   - README.md (project overview)")
     print()
 

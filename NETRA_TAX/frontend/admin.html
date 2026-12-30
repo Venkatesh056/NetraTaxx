@@ -5,50 +5,28 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Admin Panel - NETRA TAX</title>
     <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/workspace.css">
 </head>
-<body>
+<body class="nt-app" data-page="admin">
     <!-- Navigation Bar -->
-    <nav class="navbar">
-        <div class="navbar-container">
-            <div class="navbar-brand">
-                <h1>🔐 NETRA TAX</h1>
-                <p>Tax Fraud Detection</p>
-            </div>
-            <ul class="navbar-menu">
-                <li><a href="/index.html" class="nav-link">📊 Dashboard</a></li>
-                <li><a href="/upload.html" class="nav-link">📤 Upload</a></li>
-                <li><a href="/company-explorer.html" class="nav-link">🏢 Companies</a></li>
-                <li><a href="/invoice-explorer.html" class="nav-link">📄 Invoices</a></li>
-                <li><a href="/graph-visualizer.html" class="nav-link">🕸️ Network</a></li>
-                <li><a href="/reports.html" class="nav-link">📑 Reports</a></li>
-                <li><a href="/chatbot.html" class="nav-link">🤖 AI Assistant</a></li>
-                <li><a href="/admin.html" class="nav-link active">⚙️ Admin</a></li>
-                <li>
-                    <div class="dropdown">
-                        <a href="#" class="nav-link">👤 <span class="user-name">User</span></a>
-                        <div class="dropdown-menu user-dropdown"></div>
-                    </div>
-                </li>
-            </ul>
-        </div>
-    </nav>
+    <nav class="nt-nav" aria-label="Main navigation"><script src="/js/navigation.js"></script></nav>
 
     <!-- Main Container -->
     <div class="dashboard-container">
         <!-- Page Header -->
         <div class="page-header">
             <div class="header-content">
-                <h2>⚙️ Administration Panel</h2>
+                <h2>Administration Panel</h2>
                 <p>System configuration, user management, and monitoring</p>
             </div>
         </div>
 
         <!-- Tabs Navigation -->
-        <div style="display: flex; gap: 0; border-bottom: 2px solid #ecf0f1; margin-bottom: 24px;">
-            <button class="admin-tab active" onclick="switchAdminTab('system')" style="padding: 16px 24px; border: none; background: none; color: var(--primary-color); font-weight: 600; cursor: pointer; border-bottom: 3px solid var(--secondary-color);">System</button>
-            <button class="admin-tab" onclick="switchAdminTab('users')" style="padding: 16px 24px; border: none; background: none; color: var(--gray-dark); font-weight: 600; cursor: pointer; border-bottom: 3px solid transparent;">Users</button>
-            <button class="admin-tab" onclick="switchAdminTab('logs')" style="padding: 16px 24px; border: none; background: none; color: var(--gray-dark); font-weight: 600; cursor: pointer; border-bottom: 3px solid transparent;">Logs</button>
-            <button class="admin-tab" onclick="switchAdminTab('settings')" style="padding: 16px 24px; border: none; background: none; color: var(--gray-dark); font-weight: 600; cursor: pointer; border-bottom: 3px solid transparent;">Settings</button>
+        <div class="nt-admin-tabs">
+            <button class="admin-tab active" aria-controls="systemTab" onclick="switchAdminTab('system')">System</button>
+            <button class="admin-tab" aria-controls="usersTab" onclick="switchAdminTab('users')">Users</button>
+            <button class="admin-tab" aria-controls="logsTab" onclick="switchAdminTab('logs')">Logs</button>
+            <button class="admin-tab" aria-controls="settingsTab" onclick="switchAdminTab('settings')">Settings</button>
         </div>
 
         <!-- System Tab -->
@@ -376,7 +354,7 @@
     <script>
         // Initialize
         document.addEventListener('DOMContentLoaded', async () => {
-            requireAuth();
+            await requireAuth();
             await loadUserInfo();
 
             // Check if user is admin
@@ -435,16 +413,11 @@
                 section.style.display = 'none';
             });
 
-            // Update button styles
+            const selected = document.getElementById(tabName + 'Tab');
             document.querySelectorAll('.admin-tab').forEach(btn => {
-                btn.style.color = 'var(--gray-dark)';
-                btn.style.borderBottomColor = 'transparent';
+                btn.classList.toggle('active', btn.getAttribute('aria-controls') === selected.id);
             });
-
-            // Show selected tab
-            document.getElementById(tabName + 'Tab').style.display = 'block';
-            event.target.style.color = 'var(--primary-color)';
-            event.target.style.borderBottomColor = 'var(--secondary-color)';
+            selected.style.display = 'block';
         }
 
         /**

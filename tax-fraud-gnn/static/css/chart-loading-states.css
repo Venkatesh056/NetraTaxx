@@ -303,3 +303,30 @@
 [data-theme="dark"] .modebar-btn path {
     fill: #F7F2F0;
 }
+
+
+/* ============================================================================
+   Custom Chart Tooltip Styling
+   ============================================================================ */
+
+#custom-chart-tooltip {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    will-change: transform;
+    transform: translateZ(0);
+}
+
+/* Dark theme support for custom tooltips */
+[data-theme="dark"] #custom-chart-tooltip {
+    background: linear-gradient(135deg, #2F4156 0%, #1B1616 100%) !important;
+    border-color: #700034 !important;
+    color: #F7F2F0 !important;
+}
+
+[data-theme="dark"] #custom-chart-tooltip div {
+    color: #F7F2F0 !important;
+}
+
+[data-theme="dark"] #custom-chart-tooltip strong {
+    color: #C3A582 !important;
+}
+

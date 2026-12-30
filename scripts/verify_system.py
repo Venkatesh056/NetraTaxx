@@ -8,6 +8,8 @@ import sys
 import subprocess
 from pathlib import Path
 
+ROOT = Path(__file__).resolve().parents[1]
+
 def check_directory_structure():
     """Check if all required directories exist"""
     print("\n" + "="*70)
@@ -25,7 +27,7 @@ def check_directory_structure():
     
     all_exist = True
     for dir_path in required_dirs:
-        full_path = Path(dir_path)
+        full_path = ROOT / dir_path
         if full_path.exists():
             print(f"✅ {dir_path}")
         else:
@@ -52,7 +54,7 @@ def check_files():
     
     all_exist = True
     for file_path, description in required_files:
-        full_path = Path(file_path)
+        full_path = ROOT / file_path
         if full_path.exists():
             size_mb = full_path.stat().st_size / (1024 * 1024)
             print(f"✅ {file_path} ({size_mb:.1f} MB) - {description}")
@@ -168,7 +170,7 @@ def check_frontend_pages():
         "upload.html",
     ]
     
-    frontend_dir = Path("NETRA_TAX/frontend")
+    frontend_dir = ROOT / "NETRA_TAX/frontend"
     all_exist = True
     
     for page in pages:
@@ -195,9 +197,8 @@ def generate_report(results):
     
     if passed_checks == total_checks:
         print("\n🎉 All systems operational! You're ready to:")
-        print("   1. Run: .\start_backend.bat")
-        print("   2. Run: python -m http.server 8080 (in frontend dir)")
-        print("   3. Open: http://localhost:8080/index.html")
+        print(r"   1. Run .\start_backend.bat from the project root")
+        print("   2. Open http://127.0.0.1:5000")
     else:
         print("\n⚠️  Some checks failed. Please review:")
         for check_name, result in results.items():

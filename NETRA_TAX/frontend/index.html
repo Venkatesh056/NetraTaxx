@@ -20,41 +20,12 @@
     <!-- D3 for Word Cloud -->
     <script src="https://d3js.org/d3.v7.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/d3-cloud@1.2.7/build/d3.layout.cloud.min.js"></script>
+    <link rel="stylesheet" href="/css/workspace.css">
 </head>
 
-<body>
+<body class="nt-app" data-page="index">
     <!-- Navigation -->
-    <nav class="navbar">
-        <div class="navbar-container">
-            <div class="navbar-brand">
-                <h1>🚨 NETRA TAX</h1>
-                <p>AI-Powered Tax Fraud Detection</p>
-            </div>
-            <ul class="navbar-menu">
-                <li><a href="index.html" class="nav-link active">Dashboard</a></li>
-                <li><a href="upload.html" class="nav-link">Upload</a></li>
-                <li><a href="company-explorer.html" class="nav-link">Companies</a></li>
-                <li><a href="invoice-explorer.html" class="nav-link">Invoices</a></li>
-                <li><a href="graph-visualizer.html" class="nav-link">Network Graph</a></li>
-                <li><a href="reports.html" class="nav-link">Reports</a></li>
-                <li><a href="chatbot.html" class="nav-link">🤖 AI Assistant</a></li>
-                <li>
-                    <button class="nav-link" style="background: transparent; border: none; cursor: pointer;"
-                        onclick="toggleTheme()" title="Toggle theme">🌗 Theme</button>
-                </li>
-                <li class="dropdown">
-                    <a href="#" class="nav-link">
-                        <i class="fas fa-user"></i> <span id="userDisplay">Admin</span>
-                    </a>
-                    <div class="dropdown-menu">
-                        <a href="#" onclick="viewProfile()">My Profile</a>
-                        <a href="#" onclick="changePassword()">Change Password</a>
-                        <a href="#" onclick="logout()">Logout</a>
-                    </div>
-                </li>
-            </ul>
-        </div>
-    </nav>
+    <nav class="nt-nav" aria-label="Main navigation"><script src="/js/navigation.js"></script></nav>
 
     <!-- Main Container -->
     <div class="dashboard-container">
@@ -62,7 +33,7 @@
         <div class="page-header"
             style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;">
             <div class="header-content">
-                <h2>📊 Fraud Detection Dashboard</h2>
+                <h2>Fraud Detection Dashboard</h2>
                 <p>Real-time analysis using Graph Neural Networks</p>
             </div>
 
@@ -78,10 +49,10 @@
 
             <div class="header-actions">
                 <button class="btn btn-secondary" onclick="refreshData()">
-                    <i class="fas fa-sync"></i> Refresh
+                    <span data-nt-icon="refresh" aria-hidden="true"></span> Refresh
                 </button>
                 <button class="btn btn-primary" onclick="window.location.href='upload.html'">
-                    <i class="fas fa-upload"></i> Upload Data
+                    <span data-nt-icon="upload" aria-hidden="true"></span> Upload Data
                 </button>
             </div>
         </div>
@@ -117,7 +88,7 @@
         <!-- Key Metrics Row -->
         <div class="metrics-grid">
             <div class="metric-card">
-                <div class="metric-icon-circle" style="color: #3b82f6;"><i class="fas fa-database"></i></div>
+                <div class="metric-icon-circle" style="color: #3b82f6;"><span data-nt-icon="database" aria-hidden="true"></span></div>
                 <div class="metric-content">
                     <div class="metric-label">Total Entities Scanned</div>
                     <div class="metric-value" id="totalEntities">2,946</div>
@@ -126,7 +97,7 @@
             </div>
 
             <div class="metric-card alert-card">
-                <div class="metric-icon-circle" style="color: #ef4444;"><i class="fas fa-exclamation-triangle"></i>
+                <div class="metric-icon-circle" style="color: #ef4444;"><span data-nt-icon="alert" aria-hidden="true"></span>
                 </div>
                 <div class="metric-content">
                     <div class="metric-label">High-Risk Entities</div>
@@ -136,7 +107,7 @@
             </div>
 
             <div class="metric-card warning-card">
-                <div class="metric-icon-circle" style="color: #f59e0b;"><i class="fas fa-shield-alt"></i></div>
+                <div class="metric-icon-circle" style="color: #f59e0b;"><span data-nt-icon="shield" aria-hidden="true"></span></div>
                 <div class="metric-content">
                     <div class="metric-label">Medium-Risk Entities</div>
                     <div class="metric-value" id="mediumRiskCount">567</div>
@@ -145,9 +116,9 @@
             </div>
 
             <div class="metric-card">
-                <div class="metric-icon-circle" style="color: #8b1e3f;"><i class="fas fa-project-diagram"></i></div>
+                <div class="metric-icon-circle" style="color: #8b1e3f;"><span data-nt-icon="graph-visualizer" aria-hidden="true"></span></div>
                 <div class="metric-content">
-                    <div class="metric-label">Fraud Rings Detected</div>
+                    <div class="metric-label">High-risk groups</div>
                     <div class="metric-value" id="fraudRingCount">12</div>
                     <div class="metric-change">Active investigations</div>
                 </div>
@@ -160,8 +131,8 @@
                 <div class="chart-card">
                     <div class="chart-header">
                         <h3>Risk Level Distribution</h3>
-                        <button class="chart-options">
-                            <i class="fas fa-ellipsis-v"></i>
+                        <button class="chart-options" aria-label="Chart options">
+                            <span data-nt-icon="more" aria-hidden="true"></span>
                         </button>
                     </div>
                     <div id="riskDistributionChart" class="chart-container"></div>
@@ -170,8 +141,8 @@
                 <div class="chart-card">
                     <div class="chart-header">
                         <h3>Fraud Score Distribution</h3>
-                        <button class="chart-options">
-                            <i class="fas fa-ellipsis-v"></i>
+                        <button class="chart-options" aria-label="Chart options">
+                            <span data-nt-icon="more" aria-hidden="true"></span>
                         </button>
                     </div>
                     <div id="fraudScoreChart" class="chart-container"></div>
@@ -183,14 +154,14 @@
                 <div class="chart-card">
                     <div class="chart-header">
                         <h3>📤 Top Invoice Senders</h3>
-                        <button class="chart-options"><i class="fas fa-ellipsis-v"></i></button>
+                        <button class="chart-options" aria-label="Chart options"><span data-nt-icon="more" aria-hidden="true"></span></button>
                     </div>
                     <div id="topSendersChart" class="chart-container" style="height: 350px;"></div>
                 </div>
                 <div class="chart-card">
                     <div class="chart-header">
                         <h3>📥 Top Invoice Receivers</h3>
-                        <button class="chart-options"><i class="fas fa-ellipsis-v"></i></button>
+                        <button class="chart-options" aria-label="Chart options"><span data-nt-icon="more" aria-hidden="true"></span></button>
                     </div>
                     <div id="topReceiversChart" class="chart-container" style="height: 350px;"></div>
                 </div>
@@ -199,15 +170,15 @@
             <div class="charts-row">
                 <div class="chart-card">
                     <div class="chart-header">
-                        <h3>Fraud Ring Size Distribution</h3>
-                        <button class="chart-options"><i class="fas fa-ellipsis-v"></i></button>
+                        <h3>High-risk group sizes</h3>
+                        <button class="chart-options" aria-label="Chart options"><span data-nt-icon="more" aria-hidden="true"></span></button>
                     </div>
                     <div id="fraudRingBubbleChart" class="chart-container"></div>
                 </div>
                 <div class="chart-card">
                     <div class="chart-header">
                         <h3>Centrality Score Heatmap</h3>
-                        <button class="chart-options"><i class="fas fa-ellipsis-v"></i></button>
+                        <button class="chart-options" aria-label="Chart options"><span data-nt-icon="more" aria-hidden="true"></span></button>
                     </div>
                     <div id="centralityHeatmap" class="chart-container"></div>
                 </div>
@@ -218,17 +189,16 @@
                 <div class="chart-card">
                     <div class="chart-header">
                         <h3>🗺️ Geographic Risk Heat Map</h3>
-                        <button class="chart-options"><i class="fas fa-ellipsis-v"></i></button>
+                        <button class="chart-options" aria-label="Chart options"><span data-nt-icon="more" aria-hidden="true"></span></button>
                     </div>
-                    <div id="geographicMap" class="chart-container" style="height: 350px;"></div>
+                    <div id="geographicMap" class="chart-container"></div>
                 </div>
                 <div class="chart-card">
                     <div class="chart-header">
                         <h3>☁️ Fraud Pattern Analysis</h3>
-                        <button class="chart-options"><i class="fas fa-ellipsis-v"></i></button>
+                        <button class="chart-options" aria-label="Chart options"><span data-nt-icon="more" aria-hidden="true"></span></button>
                     </div>
-                    <div id="fraudWordCloud" class="chart-container"
-                        style="height: 350px; display: flex; align-items: center; justify-content: center;"></div>
+                    <div id="fraudWordCloud" class="chart-container"></div>
                 </div>
             </div>
 
@@ -237,14 +207,14 @@
                 <div class="chart-card">
                     <div class="chart-header">
                         <h3>🔀 Transaction Flow Analysis</h3>
-                        <button class="chart-options"><i class="fas fa-ellipsis-v"></i></button>
+                        <button class="chart-options" aria-label="Chart options"><span data-nt-icon="more" aria-hidden="true"></span></button>
                     </div>
                     <div id="sankeyDiagram" class="chart-container" style="height: 350px;"></div>
                 </div>
                 <div class="chart-card">
                     <div class="chart-header">
-                        <h3>📈 Fraud Trend Analysis</h3>
-                        <button class="chart-options"><i class="fas fa-ellipsis-v"></i></button>
+                        <h3>📈 Invoices involving high-risk companies</h3>
+                        <button class="chart-options" aria-label="Chart options"><span data-nt-icon="more" aria-hidden="true"></span></button>
                     </div>
                     <div id="fraudTrendChart" class="chart-container" style="height: 350px;"></div>
                 </div>
@@ -254,7 +224,7 @@
                 <div class="chart-card full-width">
                     <div class="chart-header">
                         <h3>Invoice Timing Pattern</h3>
-                        <button class="chart-options"><i class="fas fa-ellipsis-v"></i></button>
+                        <button class="chart-options" aria-label="Chart options"><span data-nt-icon="more" aria-hidden="true"></span></button>
                     </div>
                     <div id="calendarHeatmap" class="chart-container"></div>
                 </div>
@@ -359,7 +329,7 @@
         <div class="table-section">
             <div class="section-header">
                 <h3>🔝 Top High-Risk Companies</h3>
-                <a href="company-explorer.html" class="view-all">View All →</a>
+                <a href="/companies" class="view-all">View All →</a>
             </div>
             <table class="data-table">
                 <thead>
@@ -400,8 +370,8 @@
                 <div class="chat-input-area">
                     <input type="text" id="chatInput" placeholder="Ask about fraud detection..."
                         onkeypress="handleChatKeypress(event)">
-                    <button class="chat-send-btn" onclick="sendChatMessage()">
-                        <i class="fas fa-paper-plane"></i>
+                    <button class="chat-send-btn" aria-label="Send message" onclick="sendChatMessage()">
+                        <span data-nt-icon="send" aria-hidden="true"></span>
                     </button>
                 </div>
                 <div class="chat-quick-actions">

@@ -15,12 +15,25 @@ const NAVY_COLORS = {
 let currentRiskThreshold = 0.5;
 let currentLocations = [];
 
-// Initialize on page load
-document.addEventListener('DOMContentLoaded', function() {
-    loadLocations();
-    loadCompanies();
-    setupEventListeners();
-});
+// Initialize on page load - Wait for backend to be ready
+if (typeof BackendStatusChecker !== 'undefined') {
+    BackendStatusChecker.onReady((status) => {
+        console.log('Backend ready, loading companies data...', status);
+        document.addEventListener('DOMContentLoaded', function() {
+            loadLocations();
+            loadCompanies();
+            setupEventListeners();
+        });
+    });
+} else {
+    // Fallback: load immediately if status checker not available
+    console.warn('BackendStatusChecker not found, loading companies immediately');
+    document.addEventListener('DOMContentLoaded', function() {
+        loadLocations();
+        loadCompanies();
+        setupEventListeners();
+    });
+}
 
 // ============================================================================
 // Event Listeners
@@ -198,7 +211,7 @@ function displayCompanies(companies) {
     if (!tbody) return;
 
     if (companies.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="8" class="text-center">No companies found</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="7" class="text-center">No companies found</td></tr>';
         return;
     }
 
@@ -207,11 +220,6 @@ function displayCompanies(companies) {
         const companyId = typeof company.company_id === 'string' 
             ? `"${company.company_id.replace(/"/g, '\\"')}"` 
             : company.company_id;
-        
-        // Handle missing or unknown data with better formatting
-        const companyName = company.company_name && company.company_name !== 'Unknown' 
-            ? company.company_name 
-            : `<span style="color: #C3A582; font-style: italic;">Company ${company.company_id}</span>`;
         
         const location = company.location && company.location !== 'Unknown' 
             ? company.location 
@@ -222,7 +230,9 @@ function displayCompanies(companies) {
             : '<span style="color: #C3A582;">—</span>';
         
         const fraudProb = company.fraud_probability && typeof company.fraud_probability === 'number'
-            ? (company.fraud_probability * 100).toFixed(1) + '%'
+            ? (company.fraud_probability * 100).toFixed(2) + '%'
+            : company.fraud_probability_pct !== undefined
+            ? company.fraud_probability_pct.toFixed(2) + '%'
             : company.fraud_probability === 'Unknown' || !company.fraud_probability
             ? '<span style="color: #C3A582;">—</span>'
             : company.fraud_probability;
@@ -250,7 +260,7 @@ function displayCompanies(companies) {
                     </div>
                     <div class="tooltip-row">
                         <span class="tooltip-label">⚠️ Fraud Risk:</span>
-                        <span class="tooltip-value">${typeof company.fraud_probability === 'number' ? (company.fraud_probability * 100).toFixed(1) + '%' : 'Unknown'}</span>
+                        <span class="tooltip-value">${typeof company.fraud_probability === 'number' ? (company.fraud_probability * 100).toFixed(2) + '%' : company.fraud_probability_pct !== undefined ? company.fraud_probability_pct.toFixed(2) + '%' : 'Unknown'}</span>
                     </div>
                     <div class="tooltip-row">
                         <span class="tooltip-label">📤 Sent Invoices:</span>
@@ -273,7 +283,6 @@ function displayCompanies(companies) {
             data-tooltip='${tooltipContent}'
             onclick="showCompanyDetail('${company.company_id.replace(/'/g, "\\'")}')">
             <td><strong>${company.company_id}</strong></td>
-            <td>${companyName}</td>
             <td>${location}</td>
             <td>${turnover}</td>
             <td><strong>${fraudProb}</strong></td>
@@ -447,7 +456,7 @@ function displayCompanyDetail(company) {
             <div class="modal-detail-item">
                 <div class="modal-detail-label">Fraud Probability</div>
                 <div class="modal-detail-value">
-                    <span class="risk-badge ${riskBadgeClass}">${(company.fraud_probability * 100).toFixed(1)}%</span>
+                    <span class="risk-badge ${riskBadgeClass}">${(company.fraud_probability * 100).toFixed(2)}%</span>
                 </div>
             </div>
         </div>

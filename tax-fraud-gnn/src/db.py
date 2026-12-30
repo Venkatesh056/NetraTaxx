@@ -1,4 +1,5 @@
 import sqlite3
+from contextlib import closing
 from pathlib import Path
 import threading
 import time
@@ -8,7 +9,7 @@ _lock = threading.Lock()
 
 def init_db():
     DB_PATH.parent.mkdir(parents=True, exist_ok=True)
-    with _lock, sqlite3.connect(str(DB_PATH)) as conn:
+    with _lock, closing(sqlite3.connect(str(DB_PATH))) as conn:
         cur = conn.cursor()
         cur.execute('''
             CREATE TABLE IF NOT EXISTS uploads (
@@ -40,7 +41,7 @@ def record_upload(filename, filepath, uploader="anonymous", filetype="csv", rows
     """
     init_db()
     uploaded_at = time.strftime("%Y-%m-%d %H:%M:%S")
-    with _lock, sqlite3.connect(str(DB_PATH)) as conn:
+    with _lock, closing(sqlite3.connect(str(DB_PATH))) as conn:
         cur = conn.cursor()
         cur.execute(
             "INSERT INTO uploads (filename, filepath, uploaded_at, uploader, filetype, rows, columns, encrypted) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
@@ -51,7 +52,7 @@ def record_upload(filename, filepath, uploader="anonymous", filetype="csv", rows
 
 def list_uploads(limit=50):
     init_db()
-    with _lock, sqlite3.connect(str(DB_PATH)) as conn:
+    with _lock, closing(sqlite3.connect(str(DB_PATH))) as conn:
         cur = conn.cursor()
         cur.execute("SELECT id, filename, filepath, uploaded_at, uploader, filetype, rows, columns, encrypted FROM uploads ORDER BY id DESC LIMIT ?", (limit,))
         rows = cur.fetchall()

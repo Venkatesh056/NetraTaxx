@@ -13,12 +13,27 @@ const NAVY_COLORS = {
     chartColors: ['#2F4156', '#700034', '#C3A582', '#3d5470', '#8f0044', '#d4b89a']
 };
 
-document.addEventListener('DOMContentLoaded', function() {
-    console.log('Analytics page loaded');
+/**
+ * Initialize analytics page
+ */
+function initializeAnalytics() {
+    console.log('Initializing analytics page...');
     loadStatistics();
     loadTopSendersChart();
     loadTopReceiversChart();
-});
+}
+
+// Wait for backend to be ready before loading data
+if (typeof BackendStatusChecker !== 'undefined') {
+    BackendStatusChecker.onReady((status) => {
+        console.log('Backend ready, loading analytics data...', status);
+        initializeAnalytics();
+    });
+} else {
+    // Fallback: load immediately if status checker not available
+    console.warn('BackendStatusChecker not found, loading analytics immediately');
+    document.addEventListener('DOMContentLoaded', initializeAnalytics);
+}
 
 function loadStatistics() {
     console.log('Loading statistics...');

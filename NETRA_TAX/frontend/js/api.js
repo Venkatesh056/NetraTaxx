@@ -2,13 +2,13 @@
  * NETRA TAX - API Client Utility Module
  * - Provides APIClient class
  * - Exposes global `api` instance
- * - Auto-detects backend on localhost: tries port 5000 first (Flask), then 8000 (FastAPI)
+ * - Same-origin API with an HTTP-only session cookie
  */
 
 class APIClient {
-    constructor(baseURL = 'http://localhost:5000') {
+    constructor(baseURL = window.location.origin) {
         this.baseURL = baseURL;
-        this.token = localStorage.getItem('access_token');
+        this.token = null;
         this.refreshToken = localStorage.getItem('refresh_token');
         this._ready = false;
         this._readyPromise = null;
@@ -42,11 +42,15 @@ class APIClient {
 
         try {
             const resp = await fetch(url, defaultOptions);
+            if (resp.status === 401) {
+                localStorage.removeItem('current_user');
+                window.location.assign('/login');
+            }
             if (!resp.ok) {
                 const errBody = await resp.text().catch(() => null);
                 let err = errBody;
                 try { err = JSON.parse(errBody); } catch (_) {}
-                throw new Error(err && err.detail ? err.detail : `HTTP ${resp.status}: ${resp.statusText}`);
+                throw new Error(err && (err.error || err.detail) ? (err.error || err.detail) : `HTTP ${resp.status}: ${resp.statusText}`);
             }
             return await resp.json();
         } catch (e) {
@@ -129,28 +133,17 @@ class APIClient {
     }
 
     async getNetworkAnalysis(gstin) {
-        // Derive simple analysis from ego network
-        const graph = await this.getNetworkGraphByCenter(gstin, 2);
-        const nodes = graph.nodes || [];
-        const links = graph.links || [];
-        const connected = new Set();
-        links.forEach(l => { connected.add(l.source); connected.add(l.target); });
-        const centerDegree = links.filter(l => l.source === gstin || l.target === gstin).length;
-        const centerNode = nodes.find(n => n.id === gstin) || { risk: 0 };
-        return {
-            connected_entities: connected.size,
-            network_depth: 2,
-            in_fraud_ring: false,
-            gnn_risk_score: centerNode.risk,
-            pattern_anomalies: Math.max(0, centerDegree - 3),
-            network_centrality: centerDegree / Math.max(1, nodes.length - 1),
-            historical_patterns: 'N/A'
-        };
+        return this.request('/api/network/analysis/' + encodeURIComponent(gstin));
     }
 
-    async generateReport(gstin) {
-        // Placeholder: backend report endpoint not defined yet
-        return { report_id: `RPT-${Date.now()}` };
+    async generateReport(entity, type = 'comprehensive') {
+        return this.request('/api/reports/generate', {
+            method: 'POST', body: JSON.stringify({entity, type})
+        });
+    }
+
+    async getCurrentUser() {
+        return this.request('/api/me');
     }
 
     // --- Advanced Analytics ---
@@ -233,41 +226,8 @@ if (typeof window.apiCall === 'undefined') {
     window.apiCall = async function(endpoint, options = {}) { return api.request(endpoint, options); };
 }
 
-// Auto-detect backend baseURL: try port 5000 first (Flask), then 8000 (FastAPI)
-async function detectBackendBaseURL(timeoutMs = 2000) {
-    // Prioritize port 5000 since Flask backend runs there
-    const candidates = ['http://localhost:5000', 'http://127.0.0.1:5000', 'http://localhost:8000', 'http://127.0.0.1:8000'];
-    for (const base of candidates) {
-        try {
-            const controller = new AbortController();
-            const id = setTimeout(() => controller.abort(), timeoutMs);
-            const resp = await fetch(`${base}/api/statistics`, { signal: controller.signal });
-            clearTimeout(id);
-            if (resp.ok) {
-                console.info('Backend detected at', base);
-                return base;
-            }
-        } catch (e) {
-            console.debug('Backend not available at', base);
-            // ignore and try next
-        }
-    }
-    console.warn('No backend detected, using default port 5000');
-    return 'http://localhost:5000'; // fallback to Flask default
-}
-
-// Run detection on load and set api.baseURL accordingly
-api._readyPromise = (async () => {
-    try {
-        const detected = await detectBackendBaseURL(1500);
-        api.setBaseURL(detected);
-        api._ready = true;
-        console.info('API base URL set to', detected);
-    } catch (e) {
-        api._ready = true;
-        console.warn('Backend auto-detect failed, using default', api.baseURL);
-    }
-})();
+api._ready = true;
+api._readyPromise = Promise.resolve(api.baseURL);
 
 // --- Utility Functions ---
 function formatNumber(num) { 
@@ -297,8 +257,8 @@ function formatTimeAgo(timestamp) {
 }
 
 function getRiskLevelBadge(score) {
-    if (score >= 0.7) return { level: 'High', class: 'high', color: '#DC3545' };
-    if (score >= 0.4) return { level: 'Medium', class: 'medium', color: '#E8A838' };
+    if (score > 0.7) return { level: 'High', class: 'high', color: '#DC3545' };
+    if (score > 0.3) return { level: 'Medium', class: 'medium', color: '#E8A838' };
     return { level: 'Low', class: 'low', color: '#28A745' };
 }
 
@@ -370,26 +330,25 @@ function hideSpinner() {
 }
 
 function isAuthenticated() {
-    return !!localStorage.getItem('access_token');
+    return !!getCurrentUser();
 }
 
-function requireAuth() {
-    // For now, allow access without auth for demo purposes
-    // if (!isAuthenticated()) {
-    //     window.location.href = '/login.html';
-    // }
+async function requireAuth() {
+    const user = await api.getCurrentUser();
+    setCurrentUser(user);
+    return user;
 }
 
 function getCurrentUser() {
-    const userJSON = localStorage.getItem('current_user');
-    return userJSON ? JSON.parse(userJSON) : { username: 'Admin', role: 'admin', full_name: 'Administrator' };
+    return JSON.parse(localStorage.getItem('current_user') || 'null');
 }
 
 function setCurrentUser(user) {
     localStorage.setItem('current_user', JSON.stringify(user));
 }
 
-function logoutUser() {
+async function logoutUser() {
+    await fetch('/api/logout', {method: 'POST'});
     localStorage.removeItem('access_token');
     localStorage.removeItem('refresh_token');
     localStorage.removeItem('current_user');
@@ -413,3 +372,4 @@ window.requireAuth = requireAuth;
 window.getCurrentUser = getCurrentUser;
 window.setCurrentUser = setCurrentUser;
 window.logoutUser = logoutUser;
+window.logout = logoutUser;

@@ -210,7 +210,7 @@ def save_report(overall: Dict, by_dataset: Dict, output_path: Path):
         lines.append(f"| {dataset} | {metrics['accuracy']:.3f} | {metrics['precision']:.3f} | "
                     f"{metrics['recall']:.3f} | {metrics['f1_score']:.3f} | {metrics['auc_roc']:.3f} |")
     
-    with open(report_path, "w") as f:
+    with open(report_path, "w", encoding="utf-8") as f:
         f.write("\n".join(lines))
     
     print(f"✅ Saved metrics to: {metrics_path}")
@@ -225,7 +225,9 @@ def main():
                        help="Path to predictions JSONL file")
     args = parser.parse_args()
     
-    eval_dir = Path(__file__).parent
+    eval_dir = Path(__file__).resolve().parent
+    reports = eval_dir.parents[1] / "docs" / "reports" / "evaluation"
+    reports.mkdir(parents=True, exist_ok=True)
     base_dir = eval_dir.parent.parent
     datasets_path = base_dir / "new_datasets"
     output_path = eval_dir / "data"
@@ -256,7 +258,7 @@ def main():
     
     # Print and save results
     print_report(overall, by_dataset)
-    save_report(overall, by_dataset, eval_dir)
+    save_report(overall, by_dataset, reports)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Invoices | NetraTax</title>
+<link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/workspace.css">
+</head>
+<body class="nt-app" data-page="invoices"><nav class="nt-nav" aria-label="Main navigation"><script src="/js/navigation.js"></script></nav>
+<main class="dashboard-container">
+<a class="nt-back" href="/dashboard">← Dashboard</a>
+<div class="page-header"><div class="header-content"><h2>Invoice explorer</h2>
+<p>Risk is the average of the two companies’ model scores.</p></div></div>
+<form class="invoice-search"><input type="search" aria-label="Invoice or company ID" placeholder="Invoice or company ID">
+<select aria-label="Risk filter"><option value="">All scores</option><option value="flagged">High</option><option value="review">Review</option><option value="clear">Low</option></select>
+<button class="btn btn-primary">Search</button></form>
+<p id="message" role="status"></p>
+<section class="table-section"><table class="data-table"><thead><tr><th>Invoice</th><th>Date</th><th>Seller</th><th>Buyer</th><th>Amount</th><th>Risk</th></tr></thead>
+<tbody></tbody></table></section>
+<footer class="invoice-paging"><button class="btn btn-secondary" id="prev">Previous</button><button class="btn btn-secondary" id="next">Next</button></footer>
+</main>
+<script src="/js/api.js"></script>
+<script>
+const el = key => document.querySelector(key);
+let page = 0;
+async function show(index) {
+  const params = new URLSearchParams({query:el('input').value,status:el('select').value,page:index,page_size:20});
+  try {
+    const result = await fetch('/api/search/invoices?' + params);
+    if (result.status === 401) return location.assign('/login');
+    if (!result.ok) throw new Error('Unable to load invoices');
+    const rows = await result.json();
+    el('tbody').replaceChildren();
+    for (const r of rows) {
+      const tr = el('tbody').insertRow();
+      for (const val of [r.id,r.date,r.from_gstin,r.to_gstin,r.amount.toLocaleString('en-IN',{style:'currency',currency:'INR'}),(100*r.risk_score).toFixed(1)+'%']) tr.insertCell().textContent = val;
+    }
+    page=index;
+    el('#message').textContent = rows.length ? 'Page '+(page+1) : 'No matching invoices';
+    el('#prev').disabled = page===0;
+    el('#next').disabled = rows.length<20;
+  } catch (err) { el('#message').textContent = err.message; }
+}
+el('form').onsubmit = e => {e.preventDefault(); show(0)};
+el('#prev').onclick = () => show(page-1);
+el('#next').onclick = () => show(page+1);
+show(0);
+</script></body></html>

@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Backend Connection Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1200px;
+            margin: 50px auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .test-section {
+            background: white;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        h2 {
+            color: #2F4156;
+            border-bottom: 3px solid #700034;
+            padding-bottom: 10px;
+        }
+        button {
+            background: #700034;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-right: 10px;
+            font-weight: 600;
+        }
+        button:hover {
+            background: #8b0045;
+        }
+        pre {
+            background: #f8f8f8;
+            padding: 15px;
+            border-radius: 6px;
+            overflow-x: auto;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        .success {
+            color: #27ae60;
+            font-weight: bold;
+        }
+        .error {
+            color: #e74c3c;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <h1>🔍 Backend Connection Test</h1>
+    
+    <div class="test-section">
+        <h2>1. Backend Status</h2>
+        <button onclick="testStatus()">Test /api/status</button>
+        <div id="statusResult"></div>
+    </div>
+    
+    <div class="test-section">
+        <h2>2. Locations</h2>
+        <button onclick="testLocations()">Test /api/locations</button>
+        <div id="locationsResult"></div>
+    </div>
+    
+    <div class="test-section">
+        <h2>3. Companies List</h2>
+        <button onclick="testCompanies()">Test /api/companies</button>
+        <div id="companiesResult"></div>
+    </div>
+    
+    <div class="test-section">
+        <h2>4. Company Detail</h2>
+        <input type="text" id="companyIdInput" placeholder="Enter company ID" style="padding: 8px; margin-right: 10px;">
+        <button onclick="testCompanyDetail()">Test /api/company/{id}</button>
+        <div id="companyDetailResult"></div>
+    </div>
+
+    <script>
+        const API_BASE_URL = 'http://127.0.0.1:5000';
+        
+        async function testStatus() {
+            const resultDiv = document.getElementById('statusResult');
+            resultDiv.innerHTML = '<p>⏳ Testing...</p>';
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/status`);
+                const data = await response.json();
+                
+                resultDiv.innerHTML = `
+                    <p class="success">✅ Success!</p>
+                    <pre>${JSON.stringify(data, null, 2)}</pre>
+                `;
+            } catch (error) {
+                resultDiv.innerHTML = `
+                    <p class="error">❌ Error: ${error.message}</p>
+                    <p>Make sure the Flask backend is running on port 5000</p>
+                `;
+            }
+        }
+        
+        async function testLocations() {
+            const resultDiv = document.getElementById('locationsResult');
+            resultDiv.innerHTML = '<p>⏳ Testing...</p>';
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/locations`);
+                const data = await response.json();
+                
+                resultDiv.innerHTML = `
+                    <p class="success">✅ Success! Found ${data.length} locations</p>
+                    <pre>${JSON.stringify(data, null, 2)}</pre>
+                `;
+            } catch (error) {
+                resultDiv.innerHTML = `
+                    <p class="error">❌ Error: ${error.message}</p>
+                `;
+            }
+        }
+        
+        async function testCompanies() {
+            const resultDiv = document.getElementById('companiesResult');
+            resultDiv.innerHTML = '<p>⏳ Testing...</p>';
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/companies?risk_threshold=0`);
+                const data = await response.json();
+                
+                resultDiv.innerHTML = `
+                    <p class="success">✅ Success! Found ${data.length} companies</p>
+                    <p><strong>Sample company:</strong></p>
+                    <pre>${JSON.stringify(data[0], null, 2)}</pre>
+                `;
+            } catch (error) {
+                resultDiv.innerHTML = `
+                    <p class="error">❌ Error: ${error.message}</p>
+                `;
+            }
+        }
+        
+        async function testCompanyDetail() {
+            const companyId = document.getElementById('companyIdInput').value.trim();
+            const resultDiv = document.getElementById('companyDetailResult');
+            
+            if (!companyId) {
+                resultDiv.innerHTML = '<p class="error">❌ Please enter a company ID</p>';
+                return;
+            }
+            
+            resultDiv.innerHTML = '<p>⏳ Testing...</p>';
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/company/${encodeURIComponent(companyId)}`);
+                const data = await response.json();
+                
+                resultDiv.innerHTML = `
+                    <p class="success">✅ Success!</p>
+                    <pre>${JSON.stringify(data, null, 2)}</pre>
+                `;
+            } catch (error) {
+                resultDiv.innerHTML = `
+                    <p class="error">❌ Error: ${error.message}</p>
+                `;
+            }
+        }
+    </script>
+</body>
+</html>

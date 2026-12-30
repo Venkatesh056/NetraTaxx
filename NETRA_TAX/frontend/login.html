@@ -57,6 +57,17 @@
         .login-header {
             text-align: center;
             margin-bottom: 36px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .login-header img {
+            width: 60px;
+            height: 60px;
+            object-fit: contain;
+            margin-bottom: 12px;
         }
 
         .login-logo {
@@ -519,16 +530,15 @@
             }
         }
     </style>
+    <link rel="stylesheet" href="/css/workspace.css">
 </head>
 
-<body>
+<body class="nt-auth" data-page="login">
     <div class="login-container">
         <div class="login-card">
             <div class="login-header">
-                <div class="login-logo">
-                    <div class="logo-icon">📊</div>
-                    <span class="logo-text">NETRA TAX</span>
-                </div>
+                <img src="/static/images/logo.png" alt="NETRA Logo" style="width: 70px; height: 70px; object-fit: contain; background: white; border-radius: 8px; padding: 6px;">
+                <h2 style="color: white; margin: 12px 0 0 0; font-size: 24px;">NETRA TAX</h2>
                 <p class="login-subtitle">AI-Powered Fraud Detection System</p>
             </div>
 
@@ -610,10 +620,7 @@
                 <div class="form-group">
                     <label for="userRole">Role</label>
                     <select id="userRole" name="role" required>
-                        <option value="">Select your role</option>
-                        <option value="analyst">Analyst</option>
-                        <option value="auditor">Auditor</option>
-                        <option value="admin">Administrator</option>
+                        <option value="user">Read-only user</option>
                     </select>
                 </div>
                 <div class="form-group checkbox-group">
@@ -683,11 +690,11 @@
                 const response = await fetch('/api/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username, password }) });
                 if (!response.ok) { const err = await response.json(); throw new Error(err.error || 'Login failed'); }
                 const data = await response.json();
-                localStorage.setItem('access_token', data.access_token);
+                localStorage.removeItem('access_token');
                 if (data.user) { localStorage.setItem('current_user', JSON.stringify(data.user)); }
                 if (rememberMe) { localStorage.setItem('remember_username', username); }
                 showSuccess('Login successful! Redirecting...');
-                setTimeout(() => { window.location.href = '/dashboard'; }, 1000);
+                setTimeout(() => { window.location.href = new URLSearchParams(location.search).get('client') === 'react' ? 'http://127.0.0.1:3000/' : '/dashboard'; }, 1000);
             } catch (error) { console.error('Login error:', error); showError(error.message); }
             finally { submitBtn.classList.remove('loading'); }
         });
@@ -716,9 +723,9 @@
             finally { submitBtn.classList.remove('loading'); }
         });
 
+        if (location.hash === '#signup') switchForm('signup');
         document.querySelectorAll('.tab-btn').forEach((btn) => { btn.addEventListener('click', (e) => { e.preventDefault(); switchForm(btn.dataset.form); }); });
         window.addEventListener('load', () => { const savedUsername = localStorage.getItem('remember_username'); if (savedUsername) { document.getElementById('loginUsername').value = savedUsername; document.getElementById('rememberMe').checked = true; } });
-        if (localStorage.getItem('access_token')) { window.location.href = '/dashboard'; }
     </script>
 </body>
 

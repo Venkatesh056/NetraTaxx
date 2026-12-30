@@ -205,3 +205,34 @@ function loadTurnoverVsRiskChart() {
         })
         .catch(error => console.error('Error loading turnover vs risk chart:', error));
 }
+
+// ============================================================================
+// Initialize Dashboard - Wait for Backend to be Ready
+// ============================================================================
+
+/**
+ * Initialize dashboard after backend is ready
+ */
+function initializeDashboard() {
+    console.log('Initializing dashboard...');
+    
+    // Load all charts
+    loadFraudDistributionChart();
+    loadRiskDistributionChart();
+    loadRiskByLocationChart();
+    loadTurnoverVsRiskChart();
+    
+    console.log('Dashboard initialized');
+}
+
+// Wait for backend to be ready before loading data
+if (typeof BackendStatusChecker !== 'undefined') {
+    BackendStatusChecker.onReady((status) => {
+        console.log('Backend ready, loading dashboard data...', status);
+        initializeDashboard();
+    });
+} else {
+    // Fallback: load immediately if status checker not available
+    console.warn('BackendStatusChecker not found, loading dashboard immediately');
+    document.addEventListener('DOMContentLoaded', initializeDashboard);
+}

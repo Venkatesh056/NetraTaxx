@@ -11,6 +11,7 @@ import json
 import os
 from pathlib import Path
 from groq import Groq
+import os
 
 # Configure Streamlit
 st.set_page_config(
@@ -75,7 +76,7 @@ except Exception:
         st.error("⚠️ GROQ_API_KEY not found! Please set it in .env file or Streamlit secrets.")
         st.stop()
 
-client = Groq(api_key=GROQ_API_KEY)
+client = client = Groq(api_key=os.getenv("GROQ_API_KEY"))
 
 # Load data from the tax-fraud-gnn system
 @st.cache_data

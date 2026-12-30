@@ -72,7 +72,10 @@ function initScrollReveal() {
    Parallax Effect on Mouse Move
    ============================================================================ */
 function initParallax() {
-    const parallaxElements = document.querySelectorAll('.metric-card, .chart-container');
+    // Only apply parallax to metric cards. Avoid transforming chart containers
+    // because transforms can create containing blocks that interfere with
+    // tooltip positioning (especially for fixed/absolute tooltips).
+    const parallaxElements = document.querySelectorAll('.metric-card');
     
     document.addEventListener('mousemove', (e) => {
         const mouseX = e.clientX / window.innerWidth;

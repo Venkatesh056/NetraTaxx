@@ -20,7 +20,7 @@
   text-align: center;
   text-decoration: none;
   cursor: pointer;
-  transition: all var(--transition-fast);
+  transition: background-color var(--transition-fast), color var(--transition-fast);
   position: relative;
   overflow: hidden;
   user-select: none;
@@ -80,12 +80,9 @@
 
 .btn-primary:hover {
   background: var(--gradient-primary-reverse);
-  transform: translateY(-2px);
-  box-shadow: var(--shadow-lg);
 }
 
 .btn-primary:active {
-  transform: translateY(0);
   box-shadow: var(--shadow-sm);
 }
 
@@ -96,18 +93,14 @@
 .btn-secondary {
   background: var(--warm-sand);
   color: var(--navy);
-  box-shadow: var(--shadow-sm);
 }
 
 .btn-secondary:hover {
   background: var(--warm-sand-dark);
-  transform: translateY(-2px);
-  box-shadow: var(--shadow-md);
 }
 
 .btn-secondary:active {
-  transform: translateY(0);
-  box-shadow: var(--shadow-sm);
+  opacity: 0.9;
 }
 
 /* ============================================================================

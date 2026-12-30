@@ -29,10 +29,14 @@
     .links { margin-top: 12px; text-align: center; }
     .links a { color: rgba(255,255,255,0.6); text-decoration: none; }
   </style>
+    <link rel="stylesheet" href="/css/workspace.css">
 </head>
-<body>
+<body class="nt-auth" data-page="register">
   <div class="card">
-    <h1>Create Account</h1>
+    <div style="display: flex; align-items: center; justify-content: center; gap: 12px; margin-bottom: 24px;">
+      <img src="/static/images/logo.png" alt="NETRA Logo" style="width: 56px; height: 56px; object-fit: contain; background: white; border-radius: 8px; padding: 6px;">
+      <h1>NETRA TAX</h1>
+    </div>
     <p>Register to access NETRA TAX.</p>
     <div id="error" class="error"></div>
     <div id="success" class="success"></div>

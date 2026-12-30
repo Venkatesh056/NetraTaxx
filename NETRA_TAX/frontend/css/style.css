@@ -1,3 +1,205 @@
+/* --- Fraud Analysis Modern UI Overrides --- */
+.fraud-bg {
+    background: #f6f8f7;
+    min-height: 100vh;
+    padding: 0 0 40px 0;
+}
+
+.fraud-header {
+    background: none;
+    padding: 32px 0 12px 0;
+    margin-bottom: 0;
+}
+.fraud-header-title {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+.fraud-header-icon {
+    font-size: 2.2rem;
+    color: #0F4C5C;
+}
+.fraud-header-text {
+    font-size: 2rem;
+    font-weight: 800;
+    color: #0F4C5C;
+    letter-spacing: 0.5px;
+}
+.fraud-header-desc {
+    font-size: 1.1rem;
+    color: #334155;
+    margin-left: 3.2rem;
+    font-weight: 400;
+    margin-bottom: 0.5rem;
+}
+.fraud-header-underline {
+    width: 100%;
+    height: 4px;
+    background: #FFD600;
+    border-radius: 2px;
+    margin-top: 8px;
+    margin-bottom: 24px;
+}
+
+.fraud-card {
+    background: #fff;
+    border-radius: 16px;
+    box-shadow: 0 2px 16px rgba(0,0,0,0.06);
+    padding: 28px 32px;
+    margin-bottom: 32px;
+}
+
+.filter-row-modern {
+    display: flex;
+    gap: 32px;
+    align-items: flex-end;
+    flex-wrap: wrap;
+}
+.filter-col {
+    display: flex;
+    flex-direction: column;
+    min-width: 180px;
+    flex: 1 1 0;
+    margin-bottom: 0;
+}
+.filter-label-modern {
+    font-size: 0.98rem;
+    font-weight: 600;
+    color: #0F4C5C;
+    margin-bottom: 8px;
+}
+.filter-slider-modern {
+    width: 100%;
+    accent-color: #8B1E3F;
+    margin-bottom: 4px;
+}
+.slider-value-modern {
+    color: #8B1E3F;
+    font-weight: 700;
+    font-size: 1.1rem;
+    margin-left: 2px;
+}
+.filter-select-modern {
+    min-height: 60px;
+    border-radius: 8px;
+    border: 1.5px solid #e0e4e8;
+    font-size: 1rem;
+    padding: 8px 10px;
+    background: #f6f8f7;
+    color: #0F4C5C;
+}
+.filter-input-modern {
+    border-radius: 8px;
+    border: 1.5px solid #e0e4e8;
+    font-size: 1rem;
+    padding: 8px 10px;
+    background: #f6f8f7;
+    color: #0F4C5C;
+}
+.btn-modern {
+    border-radius: 8px;
+    font-size: 1rem;
+    font-weight: 600;
+    padding: 12px 0;
+    min-width: 120px;
+    margin-right: 8px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    border: none;
+    transition: background 0.2s, color 0.2s;
+}
+.btn-primary-modern {
+    background: #8B1E3F;
+    color: #fff;
+}
+.btn-primary-modern:hover {
+    background: #A52A4D;
+}
+.btn-secondary-modern {
+    background: #e0e4e8;
+    color: #0F4C5C;
+}
+.btn-secondary-modern:hover {
+    background: #cfd8dc;
+}
+.filter-btns-modern {
+    display: flex;
+    gap: 12px;
+    align-items: flex-end;
+    min-width: 180px;
+}
+
+.fraud-stats-row {
+    display: flex;
+    gap: 24px;
+    margin-bottom: 32px;
+    flex-wrap: wrap;
+}
+.fraud-stat-card {
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    padding: 24px 32px 18px 32px;
+    flex: 1 1 0;
+    min-width: 180px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    border-bottom: 4px solid #FFD600;
+}
+.fraud-stat-label {
+    font-size: 1.05rem;
+    color: #334155;
+    font-weight: 600;
+    margin-bottom: 8px;
+    letter-spacing: 0.5px;
+}
+.fraud-stat-value {
+    font-size: 2.1rem;
+    font-weight: 800;
+    color: #0F4C5C;
+    letter-spacing: 1px;
+}
+
+.fraud-table-title {
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: #0F4C5C;
+    margin-bottom: 18px;
+}
+.fraud-table-modern {
+    width: 100%;
+    border-collapse: collapse;
+    background: #fff;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+}
+.fraud-table-modern thead tr {
+    background: #0F4C5C;
+}
+.fraud-table-modern th {
+    color: #fff;
+    font-size: 1rem;
+    font-weight: 700;
+    padding: 14px 12px;
+    border: none;
+}
+.fraud-table-modern td {
+    color: #334155;
+    font-size: 1rem;
+    padding: 13px 12px;
+    border-bottom: 1px solid #e0e4e8;
+    background: #fff;
+}
+.fraud-table-modern tr:last-child td {
+    border-bottom: none;
+}
+.fraud-table-modern tbody tr:hover {
+    background: #f6f8f7;
+}
+.text-center {
+    text-align: center;
+}
 /* ============================================================================
    NETRA TAX - Premium UI Design (Matching Reference)
    Color Palette: Navy (#2F4156), Crimson (#8B1E3F), Pearl (#F7F9FC)
@@ -375,7 +577,6 @@ body {
 
 .btn-primary:hover {
     background: var(--crimson-hover);
-    transform: translateY(-1px);
 }
 
 .btn-secondary {
@@ -887,9 +1088,12 @@ body {
 .chart-card {
     background: var(--white);
     border-radius: var(--radius-lg);
-    padding: var(--spacing-lg);
+    padding: 0;
     box-shadow: var(--shadow-sm);
     border: 1px solid var(--pearl-dark);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
 }
 
 .chart-card.full-width {
@@ -900,19 +1104,69 @@ body {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: var(--spacing-md);
+    margin-bottom: 0;
+    padding: var(--spacing-lg);
     padding-bottom: var(--spacing-md);
     border-bottom: 1px solid var(--pearl-dark);
+    background: var(--white);
+    z-index: 10;
+    position: relative;
+    flex-shrink: 0;
 }
 
 .chart-header h3 {
     font-size: 14px;
     font-weight: 600;
     color: var(--navy);
+    margin: 0;
 }
 
 .chart-container {
     min-height: 280px;
+    flex: 1;
+    position: relative;
+    padding: var(--spacing-lg);
+}
+
+/* Ensure the geographic map stays confined to its chart card */
+#geographicMap {
+    position: relative !important;
+    overflow: hidden !important;
+    width: 100% !important;
+    height: 350px !important;
+    display: block !important;
+    background: #f0f4f8;
+    border-radius: 8px;
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+#geographicMap.leaflet-container,
+#geographicMap .leaflet-container {
+    width: 100% !important;
+    height: 100% !important;
+    position: absolute !important;
+    top: 0 !important;
+    left: 0 !important;
+}
+
+#geographicMap .leaflet-control {
+    position: absolute !important;
+    z-index: 1000;
+}
+
+/* Ensure fraud word cloud displays properly */
+#fraudWordCloud {
+    width: 100% !important;
+    height: 100% !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+}
+
+#fraudWordCloud svg {
+    width: 100% !important;
+    height: 100% !important;
 }
 
 /* ============================================================================

@@ -185,7 +185,7 @@ def generate_report(
     
     # Save report
     report_path = output_path / "EVALUATION_REPORT.md"
-    with open(report_path, "w") as f:
+    with open(report_path, "w", encoding="utf-8") as f:
         f.write(report_text)
     
     # Also save metrics as JSON
@@ -206,7 +206,9 @@ def run_evaluation(predictions_path: Path = None):
     print("GNN FRAUD DETECTION - EVALUATION PIPELINE")
     print("=" * 60)
     
-    eval_dir = Path(__file__).parent
+    eval_dir = Path(__file__).resolve().parent
+    reports = eval_dir.parents[1] / "docs" / "reports" / "evaluation"
+    reports.mkdir(parents=True, exist_ok=True)
     
     if predictions_path is None:
         predictions_path = eval_dir / "data" / "predictions.jsonl"
@@ -231,14 +233,14 @@ def run_evaluation(predictions_path: Path = None):
     
     # Generate report
     print("\n📝 Generating report...")
-    report = generate_report(overall_metrics, dataset_metrics, eval_dir)
+    report = generate_report(overall_metrics, dataset_metrics, reports)
     
     print("\n" + "=" * 60)
     print(report)
     print("=" * 60)
     
-    print(f"\n✅ Report saved to: {eval_dir / 'EVALUATION_REPORT.md'}")
-    print(f"✅ Metrics saved to: {eval_dir / 'evaluation_metrics.json'}")
+    print(f"\n✅ Report saved to: {reports / 'EVALUATION_REPORT.md'}")
+    print(f"✅ Metrics saved to: {reports / 'evaluation_metrics.json'}")
     
     return overall_metrics
 

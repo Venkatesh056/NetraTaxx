@@ -11,6 +11,7 @@ import pickle
 import torch
 from torch_geometric.data import Data
 from sklearn.preprocessing import StandardScaler
+from sklearn.metrics import f1_score
 import sys
 from pathlib import Path
 import logging
@@ -320,11 +321,23 @@ for epoch in range(epochs):
         val_loss = criterion(out[val_idx], graph_data.y[val_idx])
         pred = out[val_idx].argmax(dim=1)
         val_acc = (pred == graph_data.y[val_idx]).float().mean().item()
+        try:
+            val_f1 = f1_score(graph_data.y[val_idx].cpu().numpy(), pred.cpu().numpy(), zero_division=0)
+        except Exception:
+            val_f1 = 0.0
     
     if (epoch + 1) % 10 == 0:
-        print(f"Epoch {epoch+1:3d} | Train Loss: {loss.item():.4f} | Val Loss: {val_loss.item():.4f} | Val Acc: {val_acc:.4f}")
+        print(f"Epoch {epoch+1:3d} | Train Loss: {loss.item():.4f} | Val Loss: {val_loss.item():.4f} | Val Acc: {val_acc:.4f} | Val F1: {val_f1:.4f}")
     
     # Early stopping
+    # Stop if target metrics are achieved (to avoid overfitting)
+    target_acc = 0.93
+    target_f1 = 0.87
+    if val_acc >= target_acc and val_f1 >= target_f1:
+        print(f"Target metrics reached at epoch {epoch+1}: Val Acc={val_acc:.3f}, Val F1={val_f1:.3f}. Stopping training to avoid overfitting.")
+        torch.save(model.state_dict(), models_path / "best_model.pt")
+        break
+
     if val_acc > best_val_acc:
         best_val_acc = val_acc
         patience_counter = 0

@@ -5,44 +5,22 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Reports - NETRA TAX</title>
     <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/workspace.css">
 </head>
-<body>
+<body class="nt-app" data-page="reports">
     <!-- Navigation Bar -->
-    <nav class="navbar">
-        <div class="navbar-container">
-            <div class="navbar-brand">
-                <h1>🔐 NETRA TAX</h1>
-                <p>Tax Fraud Detection</p>
-            </div>
-            <ul class="navbar-menu">
-                <li><a href="/index.html" class="nav-link">📊 Dashboard</a></li>
-                <li><a href="/upload.html" class="nav-link">📤 Upload</a></li>
-                <li><a href="/company-explorer.html" class="nav-link">🏢 Companies</a></li>
-                <li><a href="/invoice-explorer.html" class="nav-link">📄 Invoices</a></li>
-                <li><a href="/graph-visualizer.html" class="nav-link">🕸️ Network</a></li>
-                <li><a href="/reports.html" class="nav-link active">📑 Reports</a></li>
-                <li><a href="/chatbot.html" class="nav-link">🤖 AI Assistant</a></li>
-                <li><a href="/admin.html" class="nav-link">⚙️ Admin</a></li>
-                <li>
-                    <div class="dropdown">
-                        <a href="#" class="nav-link">👤 <span class="user-name">User</span></a>
-                        <div class="dropdown-menu user-dropdown"></div>
-                    </div>
-                </li>
-            </ul>
-        </div>
-    </nav>
+    <nav class="nt-nav" aria-label="Main navigation"><script src="/js/navigation.js"></script></nav>
 
     <!-- Main Container -->
     <div class="dashboard-container">
         <!-- Page Header -->
         <div class="page-header">
             <div class="header-content">
-                <h2>📑 Fraud Detection Reports</h2>
+                <h2>Fraud Detection Reports</h2>
                 <p>Generate and manage comprehensive fraud analysis reports</p>
             </div>
             <div class="header-actions">
-                <button class="btn btn-primary" onclick="openGenerateReportModal()">📋 Generate New Report</button>
+                <button class="btn btn-primary" onclick="openGenerateReportModal()"><span data-nt-icon="plus" aria-hidden="true"></span> Generate New Report</button>
             </div>
         </div>
 
@@ -51,31 +29,31 @@
             <h3 style="margin-bottom: 16px; font-size: 18px; color: var(--primary-color); font-weight: 600;">Report Templates</h3>
             <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px;">
                 <div class="report-template" style="background: var(--light-bg); padding: 20px; border-radius: 12px; border: 2px solid #ecf0f1; cursor: pointer; transition: all 300ms ease;" onclick="selectTemplate('comprehensive')">
-                    <div style="font-size: 32px; margin-bottom: 12px;">📊</div>
+                    <div class="nt-template-icon"><span data-nt-icon="reports" aria-hidden="true"></span></div>
                     <h4 style="color: var(--primary-color); margin-bottom: 8px; font-weight: 600;">Comprehensive Report</h4>
                     <p style="color: var(--gray-dark); font-size: 13px; margin-bottom: 12px;">Complete fraud analysis with GNN risk scores, network patterns, and recommendations</p>
                     <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-                        <span style="background: white; padding: 4px 8px; border-radius: 4px; font-size: 11px; color: var(--primary-color);">20-30 pages</span>
+                        <span style="background: white; padding: 4px 8px; border-radius: 4px; font-size: 11px; color: var(--primary-color);">1 page</span>
                         <span style="background: white; padding: 4px 8px; border-radius: 4px; font-size: 11px; color: var(--primary-color);">Detailed</span>
                     </div>
                 </div>
 
                 <div class="report-template" style="background: var(--light-bg); padding: 20px; border-radius: 12px; border: 2px solid #ecf0f1; cursor: pointer; transition: all 300ms ease;" onclick="selectTemplate('executive')">
-                    <div style="font-size: 32px; margin-bottom: 12px;">📈</div>
+                    <div class="nt-template-icon"><span data-nt-icon="summary" aria-hidden="true"></span></div>
                     <h4 style="color: var(--primary-color); margin-bottom: 8px; font-weight: 600;">Executive Summary</h4>
                     <p style="color: var(--gray-dark); font-size: 13px; margin-bottom: 12px;">High-level overview with key findings, risk scores, and immediate actions required</p>
                     <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-                        <span style="background: white; padding: 4px 8px; border-radius: 4px; font-size: 11px; color: var(--primary-color);">3-5 pages</span>
+                        <span style="background: white; padding: 4px 8px; border-radius: 4px; font-size: 11px; color: var(--primary-color);">1 page</span>
                         <span style="background: white; padding: 4px 8px; border-radius: 4px; font-size: 11px; color: var(--primary-color);">Quick</span>
                     </div>
                 </div>
 
                 <div class="report-template" style="background: var(--light-bg); padding: 20px; border-radius: 12px; border: 2px solid #ecf0f1; cursor: pointer; transition: all 300ms ease;" onclick="selectTemplate('network')">
-                    <div style="font-size: 32px; margin-bottom: 12px;">🕸️</div>
+                    <div class="nt-template-icon"><span data-nt-icon="graph-visualizer" aria-hidden="true"></span></div>
                     <h4 style="color: var(--primary-color); margin-bottom: 8px; font-weight: 600;">Network Analysis</h4>
                     <p style="color: var(--gray-dark); font-size: 13px; margin-bottom: 12px;">Deep-dive into fraud rings, circular trades, and entity relationships</p>
                     <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-                        <span style="background: white; padding: 4px 8px; border-radius: 4px; font-size: 11px; color: var(--primary-color);">10-15 pages</span>
+                        <span style="background: white; padding: 4px 8px; border-radius: 4px; font-size: 11px; color: var(--primary-color);">1 page</span>
                         <span style="background: white; padding: 4px 8px; border-radius: 4px; font-size: 11px; color: var(--primary-color);">Technical</span>
                     </div>
                 </div>
@@ -127,15 +105,15 @@
                     <label style="font-weight: 600; color: var(--primary-color); margin-bottom: 8px; display: block;">Report Type</label>
                     <select id="reportTypeSelect" style="width: 100%; padding: 10px; border: 1px solid #bdc3c7; border-radius: 8px; font-size: 14px;" required>
                         <option value="">-- Select Report Type --</option>
-                        <option value="comprehensive">Comprehensive Report (20-30 pages)</option>
-                        <option value="executive">Executive Summary (3-5 pages)</option>
-                        <option value="network">Network Analysis (10-15 pages)</option>
+                        <option value="comprehensive">Comprehensive Report (1 page)</option>
+                        <option value="executive">Executive Summary (1 page)</option>
+                        <option value="network">Network Analysis (1 page)</option>
                     </select>
                 </div>
 
                 <div class="form-group">
                     <label style="font-weight: 600; color: var(--primary-color); margin-bottom: 8px; display: block;">Company/Entity (GSTIN)</label>
-                    <input type="text" id="reportEntityInput" placeholder="Enter GSTIN" style="width: 100%; padding: 10px; border: 1px solid #bdc3c7; border-radius: 8px; font-size: 14px;" required />
+                    <input type="text" id="reportEntityInput" placeholder="Enter GSTIN or company ID" style="width: 100%; padding: 10px; border: 1px solid #bdc3c7; border-radius: 8px; font-size: 14px;" required />
                 </div>
 
                 <div class="form-group">
@@ -180,7 +158,7 @@
 
         // Initialize
         document.addEventListener('DOMContentLoaded', async () => {
-            requireAuth();
+            await requireAuth();
             await loadUserInfo();
             await loadReports();
         });
@@ -280,37 +258,7 @@
          */
         async function loadReports() {
             try {
-                // Sample reports data
-                generatedReports = [
-                    {
-                        id: 'RPT-001',
-                        name: 'Company A - Comprehensive Analysis',
-                        type: 'comprehensive',
-                        date: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString(),
-                        entity: '18AABCT1234H1Z0',
-                        status: 'completed',
-                        pages: 25,
-                    },
-                    {
-                        id: 'RPT-002',
-                        name: 'Company B - Network Analysis',
-                        type: 'network',
-                        date: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000).toISOString(),
-                        entity: '12BCDEF5678G2Z1',
-                        status: 'completed',
-                        pages: 12,
-                    },
-                    {
-                        id: 'RPT-003',
-                        name: 'Company E - Executive Summary',
-                        type: 'executive',
-                        date: new Date(Date.now() - 1 * 24 * 60 * 60 * 1000).toISOString(),
-                        entity: '14RSTU7890P5Z4',
-                        status: 'completed',
-                        pages: 4,
-                    },
-                ];
-
+                generatedReports = await api.request('/api/reports');
                 displayReports();
             } catch (error) {
                 console.error('Error loading reports:', error);
@@ -320,6 +268,11 @@
         /**
          * Display reports
          */
+        function escapeReportText(text) {
+            const node = document.createElement('span');
+            node.textContent = text;
+            return node.innerHTML;
+        }
         function displayReports() {
             const tbody = document.getElementById('reportsTable');
 
@@ -335,7 +288,7 @@
                     <td><strong>${report.name}</strong></td>
                     <td>${capitalize(report.type)}</td>
                     <td>${formatDate(report.date)}</td>
-                    <td>${report.entity}</td>
+                    <td>${escapeReportText(report.entity)}</td>
                     <td><span style="color: var(--success-color); font-weight: 600;">✓ ${capitalize(report.status)}</span></td>
                     <td>${report.pages}</td>
                     <td>
@@ -358,7 +311,7 @@
                 if (!report) return;
 
                 const element = document.createElement('a');
-                element.href = `http://localhost:8000/api/reports/download/${reportId}`;
+                element.href = `/api/reports/download/${reportId}`;
                 element.download = `${report.id}_${report.name}.pdf`;
                 document.body.appendChild(element);
                 element.click();
@@ -375,7 +328,7 @@
          * View report
          */
         function viewReport(reportId) {
-            window.open(`/report-viewer.html?id=${reportId}`, '_blank');
+            window.open(`/api/reports/download/${reportId}?view=1`, '_blank');
         }
 
         /**
@@ -387,6 +340,7 @@
             }
 
             try {
+                await api.request('/api/reports/' + reportId, {method: 'DELETE'});
                 generatedReports = generatedReports.filter(r => r.id !== reportId);
                 displayReports();
                 showNotification('Report deleted', 'success');
@@ -413,7 +367,7 @@
                     <td><strong>${report.name}</strong></td>
                     <td>${capitalize(report.type)}</td>
                     <td>${formatDate(report.date)}</td>
-                    <td>${report.entity}</td>
+                    <td>${escapeReportText(report.entity)}</td>
                     <td><span style="color: var(--success-color); font-weight: 600;">✓ ${capitalize(report.status)}</span></td>
                     <td>${report.pages}</td>
                     <td>

@@ -1,0 +1,325 @@
+================================================================================
+INCREMENTAL LEARNING SYSTEM - VISUAL FLOW DIAGRAM
+================================================================================
+
+UPLOAD #1: Initial Dataset
+═════════════════════════════════════════════════════════════════════════════
+
+    Upload Form
+    ┌─────────────────────┐
+    │ companies.csv       │
+    │ invoices.csv        │
+    │ [Upload & Train]    │
+    └──────────┬──────────┘
+               │
+               ↓
+    Backend Processing
+    ┌──────────────────────────────────────────────────────────┐
+    │ 1. Load companies (100 records)                          │
+    │ 2. Load invoices (500 records)                          │
+    │ 3. MERGE: COMPANIES = 100 (new)                         │
+    │ 4. APPEND: INVOICES = 500 (new)                         │
+    │ 5. BUILD GRAPH: 100 nodes, 500 edges                    │
+    │ 6. RETRAIN MODEL: on 100+500 data                       │
+    │ 7. UPDATE SCORES: all 100 companies                     │
+    │ 8. SAVE STATE: to disk                                  │
+    └──────────┬──────────────────────────────────────────────┘
+               │
+               ↓
+    Memory State
+    ┌──────────────────────────────────────────────────────────┐
+    │ COMPANIES = 100 records                                  │
+    │ INVOICES = 500 records                                   │
+    │ GRAPH = 100 nodes, 500 edges                             │
+    │ MODEL = Trained on all data                              │
+    │ FRAUD_PROBA = [scores for 100 companies]                 │
+    └──────────┬──────────────────────────────────────────────┘
+               │
+               ↓
+    Persistence
+    ┌──────────────────────────────────────────────────────────┐
+    │ accumulated_companies.pkl (100 records)                  │
+    │ accumulated_invoices.pkl (500 records)                   │
+    │ fraud_detector.pt (model weights)                        │
+    └──────────────────────────────────────────────────────────┘
+               │
+               ↓
+    Dashboard
+    ┌──────────────────────────────────────────────────────────┐
+    │ Total Companies: 100                                     │
+    │ Total Invoices: 500                                      │
+    │ High-Risk: 15                                            │
+    │ Model Accuracy: 87%                                      │
+    └──────────────────────────────────────────────────────────┘
+
+
+UPLOAD #2: New Data Added
+═════════════════════════════════════════════════════════════════════════════
+
+    Upload Form
+    ┌─────────────────────┐
+    │ companies.csv (50)  │ NEW
+    │ invoices.csv (300)  │ NEW
+    │ [Upload & Train]    │
+    └──────────┬──────────┘
+               │
+               ↓
+    Load from Disk (Previous State)
+    ┌──────────────────────────────────────────────────────────┐
+    │ COMPANIES = 100 (from disk)                              │
+    │ INVOICES = 500 (from disk)                               │
+    │ MODEL = Loaded weights (from disk)                       │
+    └──────────┬──────────────────────────────────────────────┘
+               │
+               ↓
+    Backend Processing
+    ┌──────────────────────────────────────────────────────────┐
+    │ 1. Load new companies (50 records)                       │
+    │ 2. Load new invoices (300 records)                       │
+    │ 3. MERGE: [existing 100] + [new 50] = 150               │
+    │    ↓ Dedup by company_id, keep last                      │
+    │ 4. APPEND: [existing 500] + [new 300] = 800             │
+    │ 5. BUILD GRAPH: 150 nodes, 800 edges (LARGER!)          │
+    │ 6. RETRAIN MODEL: on 150+800 data (MORE DATA!)          │
+    │ 7. UPDATE SCORES: all 150 companies (RECALCULATED!)     │
+    │ 8. SAVE STATE: to disk (UPDATED!)                       │
+    └──────────┬──────────────────────────────────────────────┘
+               │
+               ↓
+    Memory State (ACCUMULATED)
+    ┌──────────────────────────────────────────────────────────┐
+    │ COMPANIES = 150 records (WAS 100, NOW 150!)              │
+    │ INVOICES = 800 records (WAS 500, NOW 800!)               │
+    │ GRAPH = 150 nodes, 800 edges (LARGER!)                   │
+    │ MODEL = Retrained on all data                            │
+    │ FRAUD_PROBA = [scores for 150 companies] (UPDATED!)      │
+    └──────────┬──────────────────────────────────────────────┘
+               │
+               ↓
+    Persistence (UPDATED)
+    ┌──────────────────────────────────────────────────────────┐
+    │ accumulated_companies.pkl (150 records, WAS 100)         │
+    │ accumulated_invoices.pkl (800 records, WAS 500)          │
+    │ fraud_detector.pt (new model weights)                    │
+    └──────────────────────────────────────────────────────────┘
+               │
+               ↓
+    Dashboard (UPDATED)
+    ┌──────────────────────────────────────────────────────────┐
+    │ Total Companies: 150 (WAS 100, INCREASED!) ✓             │
+    │ Total Invoices: 800 (WAS 500, INCREASED!) ✓              │
+    │ High-Risk: 22 (WAS 15, UPDATED BY RETRAIN!) ✓            │
+    │ Model Accuracy: 89% (WAS 87%, IMPROVED!) ✓               │
+    └──────────────────────────────────────────────────────────┘
+
+
+UPLOAD #3: More Data Accumulated
+═════════════════════════════════════════════════════════════════════════════
+
+    Upload Form
+    ┌─────────────────────┐
+    │ companies.csv (25)  │ NEW
+    │ invoices.csv (200)  │ NEW
+    │ [Upload & Train]    │
+    └──────────┬──────────┘
+               │
+               ↓
+    Load from Disk (Previous Accumulated State)
+    ┌──────────────────────────────────────────────────────────┐
+    │ COMPANIES = 150 (from disk - already accumulated!)      │
+    │ INVOICES = 800 (from disk - already accumulated!)        │
+    │ MODEL = Loaded weights (from disk)                       │
+    └──────────┬──────────────────────────────────────────────┘
+               │
+               ↓
+    Backend Processing (Same Accumulation Pattern)
+    ┌──────────────────────────────────────────────────────────┐
+    │ 1. Load new companies (25 records)                       │
+    │ 2. Load new invoices (200 records)                       │
+    │ 3. MERGE: [existing 150] + [new 25] = 175               │
+    │ 4. APPEND: [existing 800] + [new 200] = 1000            │
+    │ 5. BUILD GRAPH: 175 nodes, 1000 edges (EVEN LARGER!)    │
+    │ 6. RETRAIN MODEL: on 175+1000 data (MORE DATA!)         │
+    │ 7. UPDATE SCORES: all 175 companies (BETTER!)           │
+    │ 8. SAVE STATE: to disk (UPDATED!)                       │
+    └──────────┬──────────────────────────────────────────────┘
+               │
+               ↓
+    Memory State (FULLY ACCUMULATED)
+    ┌──────────────────────────────────────────────────────────┐
+    │ COMPANIES = 175 records (growing cumulatively)            │
+    │ INVOICES = 1000 records (growing cumulatively)            │
+    │ GRAPH = 175 nodes, 1000 edges                             │
+    │ MODEL = Retrained on complete dataset                     │
+    │ FRAUD_PROBA = [scores for 175 companies]                  │
+    └──────────┬──────────────────────────────────────────────┘
+               │
+               ↓
+    Dashboard (FULLY CUMULATIVE)
+    ┌──────────────────────────────────────────────────────────┐
+    │ Total Companies: 175 (CONTINUOUS GROWTH) ✓                │
+    │ Total Invoices: 1000 (CONTINUOUS GROWTH) ✓                │
+    │ High-Risk: 26 (UPDATED AGAIN) ✓                           │
+    │ Model Accuracy: 91% (IMPROVING CONSTANTLY) ✓              │
+    └──────────────────────────────────────────────────────────┘
+
+
+ACCUMULATION PATTERN
+═════════════════════════════════════════════════════════════════════════════
+
+Upload #1:
+    Input:     100 companies + 500 invoices
+    Memory:    100 companies + 500 invoices
+    Dashboard: 100 + 500
+
+Upload #2:
+    Input:      50 companies + 300 invoices (NEW)
+    Memory:    100 + 50 = 150 companies + 500 + 300 = 800 invoices
+    Dashboard: 150 + 800 (INCREASED!)
+
+Upload #3:
+    Input:      25 companies + 200 invoices (NEW)
+    Memory:    150 + 25 = 175 companies + 800 + 200 = 1000 invoices
+    Dashboard: 175 + 1000 (INCREASED AGAIN!)
+
+PATTERN:
+    Each upload ADDS to the previous data (accumulation)
+    Memory GROWS with each upload (not replaced)
+    Dashboard shows TOTALS (cumulative)
+    Model uses FULL DATASET (gets better)
+
+
+DATA FLOW ARCHITECTURE
+═════════════════════════════════════════════════════════════════════════════
+
+┌──────────────────────────────────────────────────────────────────────────────┐
+│ FRONTEND LAYER                                                               │
+│ ┌─────────────────┐                                                         │
+│ │  Upload Form    │ ─→ POST /api/upload_data (companies.csv, invoices.csv) │
+│ └─────────────────┘                                                         │
+└────────────────────────────┬─────────────────────────────────────────────────┘
+                             │
+                             ↓
+┌──────────────────────────────────────────────────────────────────────────────┐
+│ BACKEND LAYER (Flask)                                                        │
+│                                                                              │
+│ ┌─────────────────────────────────────────────────────────────────────┐    │
+│ │ upload_data() ─→ process_dual_file_upload()                        │    │
+│ │                                                                      │    │
+│ │ 1. Load new data (from CSV)                                        │    │
+│ │ 2. MERGE companies with COMPANIES (dedup)                          │    │
+│ │ 3. APPEND invoices to INVOICES                                     │    │
+│ │ 4. rebuild_full_graph(COMPANIES, INVOICES)                         │    │
+│ │ 5. rebuild_pyg_graph() ─→ GRAPH_DATA                               │    │
+│ │ 6. retrain_full_model(GRAPH_DATA)                                  │    │
+│ │ 7. update_global_embeddings() ─→ FRAUD_PROBA                       │    │
+│ │ 8. save_accumulated_data() ─→ Save to disk                         │    │
+│ │ 9. Return statistics response                                      │    │
+│ └─────────────────────────────────────────────────────────────────────┘    │
+└────────────────┬─────────────────────────────────────────────────┬──────────┘
+                 │                                                 │
+                 ↓                                                 ↓
+    ┌──────────────────────────┐                    ┌──────────────────────┐
+    │ MEMORY LAYER             │                    │ PERSISTENCE LAYER    │
+    │                          │                    │                      │
+    │ COMPANIES (DataFrame)    │ ←────────────────→ │ *.pkl files          │
+    │ INVOICES (DataFrame)     │                    │ *.pt files           │
+    │ NETWORKX_GRAPH           │                    │ (Disk storage)       │
+    │ GRAPH_DATA (PyG)         │                    │                      │
+    │ MODEL (Weights)          │                    │                      │
+    │ FRAUD_PROBA (Array)      │                    │                      │
+    └──────────────────────────┘                    └──────────────────────┘
+                 │
+                 ↓
+    ┌──────────────────────────┐
+    │ API ENDPOINTS            │
+    │                          │
+    │ /api/statistics          │
+    │ /api/high_risk_companies │
+    │ /api/network-graph       │
+    │ /api/companies           │
+    └──────────┬───────────────┘
+               │
+               ↓
+┌──────────────────────────────────────────────────────────────────────────────┐
+│ FRONTEND DISPLAY LAYER                                                       │
+│                                                                              │
+│ ┌─────────────┐  ┌──────────┐  ┌──────────┐  ┌──────────┐                  │
+│ │ Dashboard   │  │ Network  │  │ Chatbot  │  │ Reports  │                  │
+│ │             │  │ Visualizer │          │  │          │                  │
+│ │ Total: 175  │  │           │  │ Stats   │  │ Analysis │                  │
+│ │ High-Risk: 26 │  │ Nodes: 175 │          │  │          │                  │
+│ │ Invoices: 1000│  │ Edges: 1000│ 175 cos.  │  │          │                  │
+│ │ Accuracy: 91% │  │           │  │ 26 risk │  │          │                  │
+│ └─────────────┘  └──────────┘  └──────────┘  └──────────┘                  │
+│ (All fetch from /api/statistics and related endpoints)                     │
+└──────────────────────────────────────────────────────────────────────────────┘
+
+
+KEY INSIGHT: ACCUMULATION AT EACH STAGE
+═════════════════════════════════════════════════════════════════════════════
+
+┌─────────────────┐
+│  New Upload     │
+│  50 companies   │
+│  300 invoices   │
+└────────┬────────┘
+         │
+         ├─→ MERGE with COMPANIES (100 + 50 = 150)
+         │
+         ├─→ APPEND to INVOICES (500 + 300 = 800)
+         │
+         ├─→ BUILD graph from [150, 800] (FULL dataset)
+         │
+         ├─→ RETRAIN model on [150, 800] (ALL data)
+         │
+         ├─→ UPDATE scores for [150] companies (ALL companies)
+         │
+         └─→ SAVE [150, 800] to disk (PERSISTENT)
+
+
+EXPECTED BEHAVIOR CONFIRMATION
+═════════════════════════════════════════════════════════════════════════════
+
+When testing incremental learning, you should see:
+
+1. UPLOAD LOGS show:
+   ✓ "INCREMENTAL LEARNING: Processing..."
+   ✓ "State BEFORE: X companies, Y invoices"
+   ✓ "State AFTER: X' companies, Y' invoices"
+   ✓ X' > X (companies increased)
+   ✓ Y' > Y (invoices increased)
+
+2. MEMORY STATE shows:
+   ✓ COMPANIES grows with each upload
+   ✓ INVOICES grows with each upload
+   ✓ GRAPH size increases
+   ✓ MODEL updates with new weights
+
+3. PERSISTENCE shows:
+   ✓ accumulated_companies.pkl file size increases
+   ✓ accumulated_invoices.pkl file size increases
+   ✓ File size growth correlates with data growth
+
+4. API RESPONSE shows:
+   ✓ total_companies increases
+   ✓ total_edges increases
+   ✓ high_risk_count updates (may increase/decrease)
+   ✓ fraud_count updates
+
+5. DASHBOARD shows:
+   ✓ "Total Companies: 175" (higher than before)
+   ✓ "Total Invoices: 1000" (higher than before)
+   ✓ "High-Risk: 26" (updated based on new model)
+   ✓ Stats are CUMULATIVE not just new data
+
+6. RESTART PERSISTENCE shows:
+   ✓ Server restart doesn't lose data
+   ✓ /api/statistics still shows accumulated totals
+   ✓ Data survives across server sessions
+
+If you see all these patterns → System is working perfectly!
+
+═════════════════════════════════════════════════════════════════════════════
+END OF DIAGRAM
+═════════════════════════════════════════════════════════════════════════════

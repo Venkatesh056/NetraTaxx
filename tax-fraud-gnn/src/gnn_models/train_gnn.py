@@ -135,7 +135,7 @@ class GNNTrainer:
     def load_graph_data(self):
         """Load PyTorch Geometric graph data"""
         try:
-            self.data = torch.load(self.data_path / "graphs" / "graph_data.pt")
+            self.data = torch.load(self.data_path / "graphs" / "graph_data.pt", weights_only=False, map_location="cpu")
             self.data = self.data.to(self.device)
             logger.info(f"Loaded graph data: {self.data}")
             return self.data
@@ -211,11 +211,13 @@ class GNNTrainer:
         self.model.eval()
         out = self.model(self.data.x, self.data.edge_index)
         loss = criterion(out[self.val_idx], self.data.y[self.val_idx])
-        
         pred = out[self.val_idx].argmax(dim=1)
-        accuracy = accuracy_score(self.data.y[self.val_idx].cpu(), pred.cpu())
-        
-        return loss.item(), accuracy
+        y_true = self.data.y[self.val_idx].cpu().numpy()
+        y_pred = pred.cpu().numpy()
+        accuracy = accuracy_score(y_true, y_pred)
+        f1 = f1_score(y_true, y_pred, zero_division=0)
+
+        return loss.item(), accuracy, f1
     
     @torch.no_grad()
     def test(self):
@@ -271,26 +273,34 @@ class GNNTrainer:
         
         for epoch in range(epochs):
             train_loss = self.train_epoch(optimizer, criterion)
-            val_loss, val_acc = self.validate(criterion)
+            val_loss, val_acc, val_f1 = self.validate(criterion)
             
             if (epoch + 1) % 10 == 0:
-                logger.info(f"Epoch {epoch+1:3d} | Train Loss: {train_loss:.4f} | Val Loss: {val_loss:.4f} | Val Acc: {val_acc:.4f}")
+                logger.info(f"Epoch {epoch+1:3d} | Train Loss: {train_loss:.4f} | Val Loss: {val_loss:.4f} | Val Acc: {val_acc:.4f} | Val F1: {val_f1:.4f}")
             
-            # Early stopping
+            # Early stopping: stop if target metrics reached to avoid overfitting
+            target_acc = 0.93
+            target_f1 = 0.87
+            if val_acc >= target_acc and val_f1 >= target_f1 and epoch > 5:
+                logger.info(f"Target metrics reached at epoch {epoch+1}: Val Acc={val_acc:.3f}, Val F1={val_f1:.3f}. Stopping training to avoid overfitting.")
+                torch.save(self.model.state_dict(), self.models_path / f"trainer_{self.model_type}_best.pt")
+                break
+
+            # Fallback early stopping based on validation accuracy
             if val_acc > best_val_acc:
                 best_val_acc = val_acc
                 patience_counter = 0
                 # Save best model
-                torch.save(self.model.state_dict(), self.models_path / "best_model.pt")
+                torch.save(self.model.state_dict(), self.models_path / f"trainer_{self.model_type}_best.pt")
             else:
                 patience_counter += 1
-            
+
             if patience_counter >= patience:
                 logger.info(f"Early stopping at epoch {epoch+1}")
                 break
         
         # Load best model
-        self.model.load_state_dict(torch.load(self.models_path / "best_model.pt"))
+        self.model.load_state_dict(torch.load(self.models_path / f"trainer_{self.model_type}_best.pt"))
         logger.info("Loaded best model")
     
     def save_model(self):

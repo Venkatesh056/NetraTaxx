@@ -14,16 +14,16 @@
     <nav class="navbar">
         <div class="navbar-container">
             <div class="navbar-brand">
-                <img src="{{ url_for('static', filename='images/logo.png') }}" alt="NETRATAX Logo" class="navbar-logo">
+                <div class="navbar-logo">👁️</div>
                 <h1>NETRATAX</h1>
             </div>
             <ul class="navbar-menu">
                 <li><a href="/landing" class="nav-link">Home</a></li>
                 <li><a href="/dashboard" class="nav-link">Dashboard</a></li>
-                <li><a href="/companies" class="nav-link active">Companies</a></li>
-                <li><a href="/advanced-analytics" class="nav-link">Advanced Analytics</a></li>
                 <li><a href="/upload" class="nav-link">Upload</a></li>
-                <li><a href="/chatbot" class="nav-link">Chatbox</a></li>
+                <li><a href="/fraud-analysis.html" class="nav-link active">Fraud Analysis</a></li>
+                <li><a href="/advanced-analytics" class="nav-link">Advanced Analytics</a></li>
+                <li><a href="/chatbot" class="nav-link">AI Assistant</a></li>
             </ul>
             <div class="nav-actions">
                 <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">
@@ -122,6 +122,7 @@
     </div>
 
     <script src="{{ url_for('static', filename='js/theme.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/backend-status-checker.js') }}"></script>
     <script src="{{ url_for('static', filename='js/ui-enhancements.js') }}"></script>
     <script src="{{ url_for('static', filename='js/companies.js') }}"></script>
 </body>

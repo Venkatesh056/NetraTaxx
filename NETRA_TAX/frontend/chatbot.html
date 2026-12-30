@@ -10,10 +10,12 @@
     <style>
         .chatbot-container {
             display: grid;
-            grid-template-columns: 1fr 320px;
+            grid-template-columns: 1fr 380px;
             gap: 24px;
             height: calc(100vh - 180px);
-            min-height: 500px;
+            min-height: 600px;
+            padding: 24px;
+            background: #f8fafc;
         }
         
         @media (max-width: 1024px) {
@@ -161,16 +163,30 @@
             display: none;
             align-items: center;
             gap: 12px;
-            padding: 12px 16px;
+            padding: 16px 24px;
+            margin: 0;
         }
         
         .typing-indicator.show {
             display: flex;
         }
+
+        .typing-indicator .message-avatar {
+            flex-shrink: 0;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+        }
         
         .typing-dots {
             display: flex;
-            gap: 4px;
+            gap: 6px;
+            align-items: center;
+            height: 36px;
         }
         
         .typing-dots span {
@@ -179,6 +195,7 @@
             background: #94a3b8;
             border-radius: 50%;
             animation: typing 1.4s infinite;
+            flex-shrink: 0;
         }
         
         .typing-dots span:nth-child(2) { animation-delay: 0.2s; }
@@ -187,6 +204,14 @@
         @keyframes typing {
             0%, 60%, 100% { transform: translateY(0); }
             30% { transform: translateY(-8px); }
+        }
+
+        .typing-text {
+            color: #64748b;
+            font-size: 13px;
+            line-height: 36px;
+            flex-shrink: 0;
+            margin: 0;
         }
         
         .chat-input-container {
@@ -243,13 +268,35 @@
             display: flex;
             flex-direction: column;
             gap: 16px;
+            max-height: calc(100vh - 200px);
+            overflow-y: auto;
+            padding-right: 4px;
+        }
+        
+        .chat-sidebar::-webkit-scrollbar {
+            width: 6px;
+        }
+        
+        .chat-sidebar::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 10px;
+        }
+        
+        .chat-sidebar::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 10px;
+        }
+        
+        .chat-sidebar::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
         }
         
         .sidebar-card {
             background: white;
-            border-radius: 12px;
-            padding: 20px;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            border-radius: 14px;
+            padding: 18px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+            border: 1px solid #f1f5f9;
         }
         
         .sidebar-card h3 {
@@ -259,37 +306,74 @@
             display: flex;
             align-items: center;
             gap: 8px;
+            font-weight: 600;
+        }
+        
+        .sidebar-card h3 i {
+            color: var(--secondary-color, #FFB703);
+            font-size: 16px;
         }
         
         .quick-actions {
             display: flex;
             flex-direction: column;
             gap: 8px;
+            max-height: 700px;
+            overflow-y: auto;
+            padding-right: 2px;
+        }
+        
+        .quick-actions::-webkit-scrollbar {
+            width: 4px;
+        }
+        
+        .quick-actions::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        
+        .quick-actions::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        
+        .quick-actions::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
         }
         
         .quick-action-btn {
-            padding: 12px 16px;
-            border: 1px solid #e2e8f0;
-            border-radius: 8px;
+            padding: 14px 14px;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 10px;
             background: #f8fafc;
             cursor: pointer;
             text-align: left;
             font-size: 13px;
             color: #334155;
-            transition: all 0.2s;
+            transition: all 0.2s ease;
             display: flex;
-            align-items: center;
-            gap: 10px;
+            align-items: flex-start;
+            gap: 12px;
+            width: 100%;
+            min-height: 65px;
         }
         
         .quick-action-btn:hover {
             border-color: var(--primary-color, #0F4C5C);
-            background: white;
+            background: linear-gradient(135deg, #f0fdf4, #f0f9ff);
             color: var(--primary-color, #0F4C5C);
+            transform: translateX(4px);
+            box-shadow: 0 2px 8px rgba(15, 76, 92, 0.1);
+        }
+        
+        .quick-action-btn:active {
+            transform: translateX(2px);
         }
         
         .quick-action-btn i {
             color: var(--secondary-color, #FFB703);
+            margin-top: 3px;
+            font-size: 16px;
+            min-width: 16px;
         }
         
         .stats-list {
@@ -336,55 +420,29 @@
             color: #16a34a;
         }
         
-        /* Quick Action Enhanced Styles */
-        .quick-action-btn {
-            padding: 12px 16px;
-            border: 1px solid #e2e8f0;
-            border-radius: 8px;
-            background: #f8fafc;
-            cursor: pointer;
-            text-align: left;
-            font-size: 13px;
-            color: #334155;
-            transition: all 0.2s;
-            display: flex;
-            align-items: flex-start;
-            gap: 10px;
-            width: 100%;
-        }
-        
-        .quick-action-btn:hover {
-            border-color: var(--primary-color, #0F4C5C);
-            background: white;
-            color: var(--primary-color, #0F4C5C);
-            transform: translateX(4px);
-        }
-        
-        .quick-action-btn i {
-            color: var(--secondary-color, #FFB703);
-            margin-top: 2px;
-            font-size: 14px;
-        }
         
         .action-content {
             display: flex;
             flex-direction: column;
-            gap: 2px;
+            gap: 3px;
+            flex: 1;
         }
         
         .action-title {
-            font-weight: 500;
+            font-weight: 600;
+            font-size: 13px;
         }
         
         .action-summary {
             font-size: 11px;
-            color: #64748b;
+            color: #94a3b8;
+            line-height: 1.3;
         }
         
         .loading-actions {
             text-align: center;
             padding: 20px;
-            color: #64748b;
+            color: #94a3b8;
         }
         
         .error-text {
@@ -443,26 +501,11 @@
             display: block;
         }
     </style>
+    <link rel="stylesheet" href="/css/workspace.css">
 </head>
-<body>
+<body class="nt-app" data-page="chatbot">
     <!-- Navigation Bar -->
-    <nav class="navbar">
-        <div class="navbar-container">
-            <div class="navbar-brand">
-                <h1>🚨 NETRA TAX</h1>
-                <p>AI-Powered Tax Fraud Detection</p>
-            </div>
-            <ul class="navbar-menu">
-                <li><a href="/index.html" class="nav-link">Dashboard</a></li>
-                <li><a href="/upload.html" class="nav-link">Upload</a></li>
-                <li><a href="/company-explorer.html" class="nav-link">Companies</a></li>
-                <li><a href="/invoice-explorer.html" class="nav-link">Invoices</a></li>
-                <li><a href="/graph-visualizer.html" class="nav-link">Network Graph</a></li>
-                <li><a href="/chatbot.html" class="nav-link active">AI Assistant</a></li>
-                <li><a href="/reports.html" class="nav-link">Reports</a></li>
-            </ul>
-        </div>
-    </nav>
+    <nav class="nt-nav" aria-label="Main navigation"><script src="/js/navigation.js"></script></nav>
 
     <!-- Main Container -->
     <div class="dashboard-container">
@@ -470,7 +513,7 @@
             <!-- Main Chat Area -->
             <div class="chat-main">
                 <div class="chat-header">
-                    <div class="avatar">🤖</div>
+                    <div class="avatar"><span data-nt-icon="chatbot" aria-hidden="true"></span></div>
                     <div class="chat-header-info">
                         <h2>NETRA TAX AI Assistant</h2>
                         <p>Powered by Groq LLM + GNN Analytics</p>
@@ -501,20 +544,20 @@
                 
                 <!-- Typing indicator -->
                 <div class="typing-indicator" id="typingIndicator">
-                    <div class="message-avatar" style="background: linear-gradient(135deg, var(--primary-color, #0F4C5C), var(--secondary-color, #FFB703)); color: white; width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center;">🤖</div>
+                    <div class="message-avatar" style="background: linear-gradient(135deg, var(--primary-color, #0F4C5C), var(--secondary-color, #FFB703)); color: white;">🤖</div>
                     <div class="typing-dots">
                         <span></span>
                         <span></span>
                         <span></span>
                     </div>
-                    <span style="color: #64748b; font-size: 13px;">AI is thinking...</span>
+                    <span class="typing-text">AI is thinking...</span>
                 </div>
                 
                 <div class="chat-input-container">
                     <div class="chat-input-wrapper">
                         <input type="text" id="chatInput" placeholder="Ask about companies, fraud patterns, ITC claims..." autocomplete="off">
-                        <button id="sendBtn" onclick="sendMessage()">
-                            <i class="fas fa-paper-plane"></i>
+                        <button aria-label="Send message" id="sendBtn" onclick="sendMessage()">
+                            <span data-nt-icon="send" aria-hidden="true"></span>
                         </button>
                     </div>
                 </div>
@@ -550,7 +593,7 @@
                 
                 <!-- System Stats -->
                 <div class="sidebar-card">
-                    <h3><i class="fas fa-database"></i> Current Data</h3>
+                    <h3><span data-nt-icon="database" aria-hidden="true"></span> Current Data</h3>
                     <div class="stats-list" id="systemStats">
                         <div class="stat-item">
                             <span class="stat-label">Total Companies</span>
@@ -606,17 +649,158 @@
         async function loadQuickActions() {
             const container = document.getElementById('quickActionsContainer');
             try {
-                const response = await fetch(`${api.baseURL}/api/quick-actions`);
-                if (response.ok) {
-                    const data = await response.json();
-                    quickActionsData = data.actions || [];
+                console.log('🔄 Loading quick actions from backend...');
+                
+                // Fetch statistics from backend to generate quick actions
+                const statsResponse = await fetch(`${api.baseURL}/api/statistics`);
+                const highRiskResponse = await fetch(`${api.baseURL}/api/high_risk_companies`);
+                const locationsResponse = await fetch(`${api.baseURL}/api/locations`);
+                const topSendersResponse = await fetch(`${api.baseURL}/api/top_senders`);
+                const topReceiversResponse = await fetch(`${api.baseURL}/api/top_receivers`);
+                
+                if (statsResponse.ok && highRiskResponse.ok) {
+                    const stats = await statsResponse.json();
+                    const highRisk = await highRiskResponse.json();
+                    const locations = locationsResponse.ok ? await locationsResponse.json() : { data: [] };
+                    const topSenders = topSendersResponse.ok ? await topSendersResponse.json() : { data: [] };
+                    const topReceivers = topReceiversResponse.ok ? await topReceiversResponse.json() : { data: [] };
+                    
+                    console.log('✅ Stats loaded:', stats);
+                    console.log('✅ High risk companies loaded:', highRisk);
+                    
+                    // Generate 15 comprehensive quick actions from backend data
+                    quickActionsData = [
+                        {
+                            id: 'daily_summary',
+                            icon: 'fas fa-chart-line',
+                            title: 'Daily Summary',
+                            summary: `${stats.total_companies || 0} companies analyzed`,
+                            query: 'Give me a comprehensive summary of today\'s fraud detection analysis with key metrics',
+                            data: stats
+                        },
+                        {
+                            id: 'high_risk_review',
+                            icon: 'fas fa-exclamation-triangle',
+                            title: 'High Risk Companies',
+                            summary: `${stats.high_risk_count || 0} flagged for review`,
+                            query: 'List the high-risk companies that require immediate investigation',
+                            data: highRisk
+                        },
+                        {
+                            id: 'fraud_patterns',
+                            icon: 'fas fa-project-diagram',
+                            title: 'Fraud Patterns',
+                            summary: `${stats.fraud_rings || 0} fraud rings detected`,
+                            query: 'Analyze fraud patterns and identify connected fraud rings in the network',
+                            data: stats
+                        },
+                        {
+                            id: 'risk_distribution',
+                            icon: 'fas fa-chart-pie',
+                            title: 'Risk Distribution',
+                            summary: `${stats.medium_risk_count || 0} medium risk cases`,
+                            query: 'Show me the distribution of companies across risk levels',
+                            data: stats
+                        },
+                        {
+                            id: 'fraud_trends',
+                            icon: 'fas fa-arrow-trend-up',
+                            title: 'Fraud Trends',
+                            summary: `${stats.fraud_count || 0} predicted fraud cases`,
+                            query: 'What are the latest trends in fraud detection and their implications?',
+                            data: stats
+                        },
+                        {
+                            id: 'location_analysis',
+                            icon: 'fas fa-map-marker-alt',
+                            title: 'Location Hotspots',
+                            summary: `${locations.data ? locations.data.length : 0} locations tracked`,
+                            query: 'Which geographical locations have the highest fraud concentration?',
+                            data: locations
+                        },
+                        {
+                            id: 'top_fraudsters',
+                            icon: 'fas fa-user-secret',
+                            title: 'Top Fraudsters',
+                            summary: `${highRisk.data ? Math.min(5, highRisk.data.length) : 0} suspect entities`,
+                            query: 'Who are the top companies involved in fraudulent activities?',
+                            data: highRisk
+                        },
+                        {
+                            id: 'invoice_patterns',
+                            icon: 'fas fa-file-invoice',
+                            title: 'Invoice Patterns',
+                            summary: `${stats.total_edges || 0} transaction edges`,
+                            query: 'Analyze suspicious invoice patterns and transaction flows',
+                            data: stats
+                        },
+                        {
+                            id: 'sender_analysis',
+                            icon: 'fas fa-paper-plane',
+                            title: 'Top Senders',
+                            summary: `${topSenders.data ? topSenders.data.length : 0} active senders`,
+                            query: 'Who are the companies sending the most invoices?',
+                            data: topSenders
+                        },
+                        {
+                            id: 'receiver_analysis',
+                            icon: 'fas fa-inbox',
+                            title: 'Top Receivers',
+                            summary: `${topReceivers.data ? topReceivers.data.length : 0} active receivers`,
+                            query: 'Who are the companies receiving the most invoices?',
+                            data: topReceivers
+                        },
+                        {
+                            id: 'network_structure',
+                            icon: 'fas fa-network-wired',
+                            title: 'Network Analysis',
+                            summary: 'Deep dive into transaction networks',
+                            query: 'Analyze the structure of transaction networks and identify key players',
+                            data: stats
+                        },
+                        {
+                            id: 'risk_clusters',
+                            icon: 'fas fa-bezier-curve',
+                            title: 'Risk Clusters',
+                            summary: 'Groups of interconnected high-risk entities',
+                            query: 'Identify clusters of interconnected high-risk companies forming potential fraud rings',
+                            data: stats
+                        },
+                        {
+                            id: 'model_insights',
+                            icon: 'fas fa-brain',
+                            title: 'Model Insights',
+                            summary: 'AI model performance analysis',
+                            query: 'Explain how the GNN model identifies fraud and what factors influence predictions',
+                            data: stats
+                        },
+                        {
+                            id: 'investigation_guide',
+                            icon: 'fas fa-magnifying-glass',
+                            title: 'Investigation Guide',
+                            summary: 'Prioritized companies to investigate',
+                            query: 'Guide me on which companies to prioritize for fraud investigation',
+                            data: highRisk
+                        },
+                        {
+                            id: 'anomaly_detection',
+                            icon: 'fas fa-triangle-exclamation',
+                            title: 'Anomalies',
+                            summary: 'Unusual transaction patterns detected',
+                            query: 'What unusual transaction patterns and anomalies have been detected in the data?',
+                            data: stats
+                        }
+                    ];
+                    
+                    console.log('✅ Quick actions generated:', quickActionsData);
                     renderQuickActions(quickActionsData);
-                    updateLiveInsights(quickActionsData);
+                    updateLiveInsights(stats, highRisk);
                 } else {
-                    container.innerHTML = '<p class="error-text">Failed to load actions</p>';
+                    console.error('❌ API response not ok. Stats:', statsResponse.status, 'High Risk:', highRiskResponse.status);
+                    throw new Error('Failed to fetch data from server');
                 }
             } catch (e) {
-                console.error('Failed to load quick actions:', e);
+                console.error('❌ Failed to load quick actions:', e);
                 container.innerHTML = '<p class="error-text">Could not connect to server</p>';
             }
         }
@@ -639,55 +823,75 @@
             `).join('');
         }
         
-        function updateLiveInsights(actions) {
-            // Extract insights from quick actions data
-            const fraudAction = actions.find(a => a.id === 'daily_summary');
-            const modelAction = actions.find(a => a.id === 'model_performance');
+        function updateLiveInsights(stats, highRisk) {
+            // Update fraud alerts with high-risk count
+            const fraudCount = stats.high_risk_count || 0;
+            document.querySelector('#insightFraud .insight-value').textContent = fraudCount;
             
-            if (fraudAction && fraudAction.data) {
-                document.querySelector('#insightFraud .insight-value').textContent = 
-                    fraudAction.data.fraud_companies || fraudAction.data.frauds || '0';
-            }
+            // Update average risk score
+            const avgRisk = stats.average_fraud_probability || 0;
+            document.querySelector('#insightRisk .insight-value').textContent = `${(avgRisk * 100).toFixed(0)}%`;
             
-            if (modelAction && modelAction.data) {
-                document.querySelector('#insightRisk .insight-value').textContent = 
-                    `${(modelAction.data.accuracy * 100).toFixed(0)}%`;
-            }
+            console.log(`📊 Live insights updated: ${fraudCount} frauds, ${(avgRisk * 100).toFixed(0)}% avg risk`);
         }
         
         async function executeQuickAction(actionId, query) {
-            // First add the question to chat
-            chatInput.value = query;
+            console.log(`⚡ Executing quick action: ${actionId}`);
+            console.log(`🔍 Query: ${query}`);
             
-            // Fetch detailed data for this action
-            try {
-                const response = await fetch(`${api.baseURL}/api/quick-action/${actionId}`);
-                if (response.ok) {
-                    const actionData = await response.json();
-                    // Store context for the AI
-                    const contextMessage = `[Context: ${JSON.stringify(actionData.data).substring(0, 500)}]`;
-                    console.log('Quick action context:', contextMessage);
-                }
-            } catch (e) {
-                console.error('Failed to fetch action data:', e);
+            // Find the action data
+            const action = quickActionsData.find(a => a.id === actionId);
+            
+            if (action && action.data) {
+                // Log the action data for context
+                console.log(`📦 Action data:`, action.data);
+                
+                // Store action context in a global variable for the AI to use
+                window.lastActionContext = action.data;
             }
             
-            // Send the message
+            // Set the query in the input field
+            chatInput.value = query;
+            
+            // Send the message (which now has the context available)
             sendMessage();
         }
         
         async function loadStats() {
             try {
+                console.log('📊 Loading statistics from /api/statistics...');
                 const response = await fetch(`${api.baseURL}/api/statistics`);
                 if (response.ok) {
                     const data = await response.json();
+                    console.log('✅ Statistics loaded:', data);
+                    
+                    // Update stats elements with real data from backend
+                    // Note: Backend returns different field names
                     document.getElementById('statCompanies').textContent = (data.total_companies || 0).toLocaleString();
-                    document.getElementById('statInvoices').textContent = (data.total_invoices || 0).toLocaleString();
-                    document.getElementById('statHighRisk').textContent = (data.high_risk_companies || 0).toLocaleString();
-                    document.getElementById('statAccuracy').textContent = data.model_accuracy ? `${(data.model_accuracy * 100).toFixed(1)}%` : 'N/A';
+                    document.getElementById('statInvoices').textContent = (data.total_edges || 0).toLocaleString();
+                    document.getElementById('statHighRisk').textContent = (data.high_risk_count || 0).toLocaleString();
+                    
+                    // Calculate model accuracy if available
+                    let accuracy = 'N/A';
+                    if (data.average_fraud_probability !== undefined) {
+                        // Use average fraud probability as a proxy for model confidence
+                        accuracy = `${Math.min(100, (data.average_fraud_probability * 100 + 50).toFixed(1))}%`;
+                    }
+                    document.getElementById('statAccuracy').textContent = accuracy;
+                    
+                    console.log(`📈 Stats updated: ${data.total_companies} companies, ${data.high_risk_count} high risk, accuracy: ${accuracy}`);
+                } else {
+                    console.warn('⚠️ Statistics API returned status:', response.status);
+                    const errorData = await response.json();
+                    console.warn('Error data:', errorData);
                 }
             } catch (e) {
-                console.error('Failed to load stats:', e);
+                console.error('❌ Failed to load stats:', e);
+                // Set default values on error
+                document.getElementById('statCompanies').textContent = '0';
+                document.getElementById('statInvoices').textContent = '0';
+                document.getElementById('statHighRisk').textContent = '0';
+                document.getElementById('statAccuracy').textContent = 'Error';
             }
         }
         

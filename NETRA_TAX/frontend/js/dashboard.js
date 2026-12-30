@@ -36,8 +36,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     // Update user display
     const userDisplay = document.getElementById('userDisplay');
     if (userDisplay) {
-        const user = getCurrentUser();
-        userDisplay.textContent = user.full_name || user.username || 'Admin';
+        const user = await requireAuth();
+        userDisplay.textContent = user.full_name || user.username;
     }
 
     try {
@@ -265,12 +265,12 @@ async function renderFraudRingBubbleFromAPI() {
             x: data.sizes,
             y: data.counts,
             mode: 'markers',
-            marker: { size: data.sizes.map(s => s * 5), color: CHART_COLORS.danger, opacity: 0.7 },
-            hovertemplate: '<b>Ring Size: %{x}</b><br>Count: %{y}<br>Companies in ring: %{marker.size}<extra></extra>'
+            marker: { size: data.sizes.map(s => Math.min(55, Math.sqrt(s) * 6)), color: CHART_COLORS.danger, opacity: 0.7 },
+            hovertemplate: '<b>Group size: %{x}</b><br>Count: %{y}<extra></extra>'
         };
         const layout = {
             height: 300,
-            xaxis: { title: 'Ring Size' },
+            xaxis: { title: 'Group size' },
             yaxis: { title: 'Count' },
             hovermode: 'closest',
             hoverlabel: {
@@ -282,7 +282,7 @@ async function renderFraudRingBubbleFromAPI() {
         Plotly.newPlot(container, [trace], layout, { responsive: true, displayModeBar: false });
     } catch (e) {
         console.error('Fraud ring chart error:', e);
-        container.innerHTML = '<div class="empty-state"><p>No fraud ring data</p></div>';
+        container.innerHTML = '<div class="empty-state"><p>No high-risk groups</p></div>';
     }
 }
 
@@ -501,19 +501,23 @@ async function loadHighRiskCompanies() {
         }
 
         const rows = companies.slice(0, 10).map(company => {
-            const riskScore = company.risk_score || company.fraud_probability || 0;
-            const riskInfo = getRiskLevelBadge(riskScore);
+            const riskScore = company.risk_score || (company.fraud_probability * 100) || 0;
+            const riskInfo = getRiskLevelBadge(riskScore / 100);
+            const companyName = company.company_name || company.name || 'Unknown';
+            const gstin = company.company_id || company.gstin || 'N/A';
+            const invoiceCount = company.invoice_count || company.total_invoices || 0;
+            
             return `
                 <tr>
-                    <td><span class="invoice-link">${company.gstin || company.company_id || 'N/A'}</span></td>
-                    <td>${company.name || company.company_name || 'Unknown'}</td>
-                    <td>${(riskScore * 100).toFixed(1)}%</td>
+                    <td><span class="invoice-link">${gstin}</span></td>
+                    <td>${companyName}</td>
+                    <td>${riskScore.toFixed(1)}%</td>
                     <td><span class="status-badge ${riskInfo.class}">${riskInfo.level}</span></td>
-                    <td>${company.invoice_count || company.total_invoices || 0}</td>
+                    <td>${invoiceCount}</td>
                     <td>
                         <div class="action-icons">
-                            <button class="action-icon" onclick="viewCompanyDetails('${company.gstin || company.company_id}')">👁️</button>
-                            <button class="action-icon" onclick="flagCompany('${company.gstin || company.company_id}')">🚩</button>
+                            <button class="action-icon" onclick="viewCompanyDetails('${gstin}')">👁️</button>
+                            <button class="action-icon" onclick="flagCompany('${gstin}')">🚩</button>
                         </div>
                     </td>
                 </tr>
@@ -565,7 +569,7 @@ function refreshData() {
  * View company details
  */
 function viewCompanyDetails(companyId) {
-    window.location.href = `company-explorer.html?gstin=${companyId}`;
+    window.location.href = `/fraud-analysis.html?company=${encodeURIComponent(companyId)}`;
 }
 
 /**
@@ -877,19 +881,53 @@ async function loadGeographicMap() {
 
         if (data.error) throw new Error(data.error);
 
-        // Initialize map if not already done
-        if (!geoMap) {
-            geoMap = L.map('geographicMap').setView([20.5937, 78.9629], 5);
-            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-                attribution: '© OpenStreetMap contributors'
-            }).addTo(geoMap);
+        // Ensure container is clean and only one Leaflet map exists
+        // If a previous map exists, remove it entirely and recreate. This avoids
+        // duplicates when the dashboard re-renders or data reloads.
+        if (geoMap) {
+            try {
+                geoMap.remove();
+            } catch (e) {
+                console.warn('Could not remove existing geoMap:', e);
+            }
+            geoMap = null;
         }
 
-        // Clear existing markers
+        // Clear container contents to ensure Leaflet attaches cleanly
+        container.innerHTML = '';
+        
+        // CRITICAL FIX: Ensure container has proper dimensions and constraints
+        container.className = 'chart-container';
+        container.style.width = '100%';
+        container.style.height = '350px';
+        container.style.position = 'relative';
+        container.style.overflow = 'hidden';
+        container.style.zIndex = '1';
+        container.style.display = 'block';
+        container.style.background = '#f0f4f8';
+
+        // Initialize fresh map instance bound to the container
+        geoMap = L.map('geographicMap', { 
+            preferCanvas: true,
+            scrollWheelZoom: true,  // Enable scroll wheel zoom
+            zoomControl: true,
+            attributionControl: true,
+            touchZoom: true,  // Enable touch zoom on mobile
+            doubleClickZoom: true,  // Enable double-click zoom
+            boxZoom: true  // Enable box zoom
+        }).setView([20.5937, 78.9629], 5);
+        
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '© OpenStreetMap contributors',
+            maxZoom: 18,
+            minZoom: 4
+        }).addTo(geoMap);
+
+        // Clear existing non-tile layers (markers/popups) so we start fresh
         geoMap.eachLayer(layer => {
-            if (layer instanceof L.CircleMarker) {
-                geoMap.removeLayer(layer);
-            }
+            // keep TileLayer (has a _url) and remove other overlays
+            if (!layer || layer instanceof L.TileLayer) return;
+            try { geoMap.removeLayer(layer); } catch (e) { /* ignore */ }
         });
 
         // Add markers for each location
@@ -914,6 +952,27 @@ async function loadGeographicMap() {
                       Avg Risk: ${(loc.avg_risk * 100).toFixed(1)}%
                   `);
             });
+            
+            // Invalidate size multiple times to ensure proper rendering
+            setTimeout(() => {
+                try {
+                    geoMap.invalidateSize(true);
+                    console.log('✓ geoMap.invalidateSize(true) called to fix sizing.');
+                } catch (e) {
+                    console.warn('geoMap.invalidateSize() failed:', e);
+                }
+            }, 50);
+            
+            setTimeout(() => {
+                try {
+                    geoMap.invalidateSize(true);
+                } catch (e) {}
+            }, 200);
+            
+            console.log('✓ Geographic map loaded with', data.locations.length, 'locations');
+        }
+        else {
+            console.log('ℹ Geographic map API returned no locations; showing empty map');
         }
     } catch (error) {
         console.error('Error loading geographic map:', error);
@@ -941,11 +1000,23 @@ async function loadWordCloud() {
 
         // Clear container
         container.innerHTML = '';
-
+        
+        // Set proper dimensions for the container
+        const chartCard = container.closest('.chart-card');
+        const header = chartCard ? chartCard.querySelector('.chart-header') : null;
+        const headerHeight = header ? header.offsetHeight : 60;
+        const cardHeight = chartCard ? chartCard.offsetHeight : 450;
+        const availableHeight = cardHeight - headerHeight - 40; // 40px for padding
+        
         const width = container.offsetWidth || 400;
-        const height = container.offsetHeight || 300;
+        const height = Math.max(280, availableHeight) || 300;
+        
+        // Set explicit dimensions
+        container.style.height = height + 'px';
+        container.style.width = width + 'px';
 
         // Scale font sizes
+
         const maxValue = Math.max(...data.patterns.map(d => d.value));
         const fontScale = d3.scaleLinear()
             .domain([0, maxValue])
@@ -1080,20 +1151,20 @@ async function loadFraudTrends() {
                 y: data.fraud_counts,
                 type: 'scatter',
                 mode: 'lines+markers',
-                name: 'Fraud Cases',
+                name: 'Flagged invoices',
                 line: { color: '#ef4444', width: 3 },
                 marker: { size: 8 },
-                hovertemplate: '<b>%{x}</b><br>Fraud Cases: %{y:,}<extra></extra>'
+                hovertemplate: '<b>%{x}</b><br>Flagged invoices: %{y:,}<extra></extra>'
             },
             {
                 x: data.dates,
                 y: data.fraud_rate,
                 type: 'scatter',
                 mode: 'lines',
-                name: 'Fraud Rate (%)',
+                name: 'Flagged share (%)',
                 line: { color: '#3b82f6', width: 2, dash: 'dot' },
                 yaxis: 'y2',
-                hovertemplate: '<b>%{x}</b><br>Fraud Rate: %{y:.1f}%<extra></extra>'
+                hovertemplate: '<b>%{x}</b><br>Flagged share: %{y:.1f}%<extra></extra>'
             }
         ];
 
@@ -1104,7 +1175,7 @@ async function loadFraudTrends() {
             plot_bgcolor: 'transparent',
             font: { family: 'Inter, sans-serif' },
             xaxis: { title: 'Period', tickangle: -45 },
-            yaxis: { title: 'Fraud Cases', side: 'left' },
+            yaxis: { title: 'Flagged invoices', side: 'left' },
             yaxis2: { title: 'Rate (%)', side: 'right', overlaying: 'y' },
             legend: { x: 0, y: 1.15, orientation: 'h' },
             showlegend: true,

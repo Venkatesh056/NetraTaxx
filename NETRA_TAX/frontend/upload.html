@@ -214,46 +214,23 @@
             transition: width 0.3s ease;
         }
     </style>
+    <link rel="stylesheet" href="/css/workspace.css">
 </head>
-<body>
+<body class="nt-app" data-page="upload">
     <!-- Navigation Bar -->
-    <nav class="navbar">
-        <div class="navbar-container">
-            <div class="navbar-brand">
-                <h1>🚨 NETRA TAX</h1>
-                <p>AI-Powered Tax Fraud Detection</p>
-            </div>
-            <ul class="navbar-menu">
-                <li><a href="/index.html" class="nav-link">Dashboard</a></li>
-                <li><a href="/upload.html" class="nav-link active">Upload</a></li>
-                <li><a href="/company-explorer.html" class="nav-link">Companies</a></li>
-                <li><a href="/invoice-explorer.html" class="nav-link">Invoices</a></li>
-                <li><a href="/graph-visualizer.html" class="nav-link">Network Graph</a></li>
-                <li><a href="/reports.html" class="nav-link">Reports</a></li>
-                <li><a href="/chatbot.html" class="nav-link">🤖 AI Assistant</a></li>
-                <li>
-                    <button class="nav-link" style="background: transparent; border: none; cursor: pointer;" onclick="toggleTheme()" title="Toggle theme">🌗 Theme</button>
-                </li>
-                <li class="dropdown">
-                    <a href="#" class="nav-link">
-                        <i class="fas fa-user"></i> <span id="userDisplay">Admin</span>
-                    </a>
-                </li>
-            </ul>
-        </div>
-    </nav>
+    <nav class="nt-nav" aria-label="Main navigation"><script src="/js/navigation.js"></script></nav>
 
     <!-- Main Container -->
     <div class="dashboard-container">
         <!-- Page Header -->
         <div class="page-header">
             <div class="header-content">
-                <h2>📤 Upload & Process Files</h2>
+                <h2>Upload & Process Files</h2>
                 <p>Import CSV or Excel files with company and invoice data for fraud detection analysis</p>
             </div>
             <div class="header-actions">
                 <button class="btn btn-primary" onclick="downloadTemplate()">
-                    <i class="fas fa-download"></i> Download Template
+                    <span data-nt-icon="download" aria-hidden="true"></span> Download Template
                 </button>
             </div>
         </div>
@@ -262,14 +239,14 @@
         <div class="upload-grid">
             <!-- Companies CSV Upload -->
             <div class="upload-card">
-                <h3><i class="fas fa-building"></i> Companies Data</h3>
+                <h3><span data-nt-icon="building" aria-hidden="true"></span> Companies Data</h3>
                 <p style="color: #666; margin-bottom: 16px; font-size: 14px;">
                     Required columns: company_id, registration_date, location, turnover, is_fraud<br>
                     <span style="color: #2A9D8F;">Accepts: CSV, Excel (.xlsx, .xls)</span>
                 </p>
                 
                 <div class="drop-zone" id="companiesDropZone">
-                    <div class="icon"><i class="fas fa-building"></i></div>
+                    <div class="icon"><span data-nt-icon="building" aria-hidden="true"></span></div>
                     <h4>Drag & drop companies file here</h4>
                     <p style="color: #888; font-size: 14px;">or click to browse (CSV, Excel)</p>
                     <input type="file" id="companiesInput" accept=".csv,.xlsx,.xls" style="display: none">
@@ -285,14 +262,14 @@
 
             <!-- Invoices CSV Upload -->
             <div class="upload-card">
-                <h3><i class="fas fa-file-invoice-dollar"></i> Invoices Data</h3>
+                <h3><span data-nt-icon="invoice" aria-hidden="true"></span> Invoices Data</h3>
                 <p style="color: #666; margin-bottom: 16px; font-size: 14px;">
                     Required columns: invoice_id, seller_id, buyer_id, amount, date, itc_claimed<br>
                     <span style="color: #2A9D8F;">Accepts: CSV, Excel (.xlsx, .xls)</span>
                 </p>
                 
                 <div class="drop-zone" id="invoicesDropZone">
-                    <div class="icon"><i class="fas fa-file-invoice-dollar"></i></div>
+                    <div class="icon"><span data-nt-icon="invoice" aria-hidden="true"></span></div>
                     <h4>Drag & drop invoices file here</h4>
                     <p style="color: #888; font-size: 14px;">or click to browse (CSV, Excel)</p>
                     <input type="file" id="invoicesInput" accept=".csv,.xlsx,.xls" style="display: none">
@@ -310,19 +287,19 @@
         <!-- Combined Upload Section -->
         <div class="combined-upload">
             <h3 style="margin-bottom: 16px; color: var(--primary-color, #0F4C5C);">
-                <i class="fas fa-rocket"></i> Upload & Process Data
+                <span data-nt-icon="upload" aria-hidden="true"></span> Upload & Process Data
             </h3>
             
             <div class="upload-summary">
                 <div class="summary-item companies">
-                    <div class="icon"><i class="fas fa-building"></i></div>
+                    <div class="icon"><span data-nt-icon="building" aria-hidden="true"></span></div>
                     <div>
                         <strong>Companies File</strong>
                         <p id="companiesSummary" style="color: #888; font-size: 14px;">No file selected</p>
                     </div>
                 </div>
                 <div class="summary-item invoices">
-                    <div class="icon"><i class="fas fa-file-invoice-dollar"></i></div>
+                    <div class="icon"><span data-nt-icon="invoice" aria-hidden="true"></span></div>
                     <div>
                         <strong>Invoices File</strong>
                         <p id="invoicesSummary" style="color: #888; font-size: 14px;">No file selected</p>
@@ -342,10 +319,16 @@
             
             <div class="status-message" id="uploadStatus"></div>
             
-            <button class="btn-process" id="processBtn" onclick="uploadAndProcess()" disabled>
-                <i class="fas fa-cloud-upload-alt"></i>
-                Upload Files & Train Model
-            </button>
+            <div style="display: flex; gap: 12px;">
+                <button class="btn-process" id="processBtn" onclick="uploadAndProcess()" disabled style="flex: 1;">
+                    <i class="fas fa-cloud-upload-alt"></i>
+                    Upload Files & Train Model
+                </button>
+                <button class="btn-process" id="cancelBtn" onclick="cancelProcessing()" disabled style="flex: 1; background: linear-gradient(135deg, #e74c3c, #c0392b); display: none;">
+                    <i class="fas fa-times-circle"></i>
+                    Cancel Processing
+                </button>
+            </div>
         </div>
 
         <!-- Recent Uploads Section -->
@@ -386,6 +369,8 @@
     <script>
         let companiesFile = null;
         let invoicesFile = null;
+        let currentUploadXHR = null;
+        let isProcessing = false;
 
         // Initialize page
         document.addEventListener('DOMContentLoaded', async () => {
@@ -478,13 +463,17 @@
             }
 
             const btn = document.getElementById('processBtn');
+            const cancelBtn = document.getElementById('cancelBtn');
             const progress = document.getElementById('uploadProgress');
             const progressBar = document.getElementById('uploadBar');
             const progressPercent = document.getElementById('uploadPercent');
 
             btn.disabled = true;
             btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing...';
+            cancelBtn.disabled = false;
+            cancelBtn.style.display = 'flex';
             progress.classList.add('visible');
+            isProcessing = true;
 
             try {
                 const formData = new FormData();
@@ -493,6 +482,7 @@
 
                 // Use XMLHttpRequest for progress tracking
                 const xhr = new XMLHttpRequest();
+                currentUploadXHR = xhr;
                 
                 xhr.upload.addEventListener('progress', (e) => {
                     if (e.lengthComputable) {
@@ -504,11 +494,12 @@
 
                 xhr.addEventListener('load', () => {
                     progress.classList.remove('visible');
+                    isProcessing = false;
                     
-                    if (xhr.status === 200) {
+                    if (xhr.status === 200 && xhr.responseText && JSON.parse(xhr.responseText).status === 'success') {
                         const response = JSON.parse(xhr.responseText);
                         showStatus('uploadStatus', 
-                            `✓ Upload successful! Processed ${response.total_rows || 'N/A'} records. Model training initiated.`, 
+                            `✓ Upload successful! Processed ${response.total_rows || 'N/A'} records. Model updated and saved.`, 
                             'success');
                         
                         // Reset files
@@ -525,17 +516,46 @@
                     
                     btn.disabled = false;
                     btn.innerHTML = '<i class="fas fa-cloud-upload-alt"></i> Upload Files & Train Model';
+                    cancelBtn.disabled = true;
+                    cancelBtn.style.display = 'none';
                     updateProcessButton();
+                    currentUploadXHR = null;
                 });
 
                 xhr.addEventListener('error', () => {
                     progress.classList.remove('visible');
+                    isProcessing = false;
                     showStatus('uploadStatus', 'Upload failed. Please check your connection and try again.', 'error');
                     btn.disabled = false;
                     btn.innerHTML = '<i class="fas fa-cloud-upload-alt"></i> Upload Files & Train Model';
+                    cancelBtn.disabled = true;
+                    cancelBtn.style.display = 'none';
+                    currentUploadXHR = null;
+                });
+
+                xhr.addEventListener('abort', () => {
+                    progress.classList.remove('visible');
+                    isProcessing = false;
+                    showStatus('uploadStatus', '⚠ Processing cancelled by user.', 'error');
+                    btn.disabled = false;
+                    btn.innerHTML = '<i class="fas fa-cloud-upload-alt"></i> Upload Files & Train Model';
+                    cancelBtn.disabled = true;
+                    cancelBtn.style.display = 'none';
+                    currentUploadXHR = null;
                 });
 
                 xhr.open('POST', `${api.baseURL}/api/upload_data`);
+                const poll = setInterval(async () => {
+                    try {
+                        const state = await api.request('/api/processing_status');
+                        if (state.is_processing && currentUploadXHR === xhr) {
+                            progressBar.style.width = state.progress + '%';
+                            progressPercent.textContent = state.current_task + ' (' + state.progress + '%)';
+                            cancelBtn.disabled = state.progress >= 95;
+                        }
+                    } catch (err) { console.warn(err); }
+                }, 1500);
+                xhr.addEventListener('loadend', () => clearInterval(poll));
                 xhr.send(formData);
 
             } catch (error) {
@@ -543,8 +563,25 @@
                 showStatus('uploadStatus', 'Error: ' + error.message, 'error');
                 btn.disabled = false;
                 btn.innerHTML = '<i class="fas fa-cloud-upload-alt"></i> Upload Files & Train Model';
+                cancelBtn.disabled = true;
+                cancelBtn.style.display = 'none';
                 progress.classList.remove('visible');
+                isProcessing = false;
+                currentUploadXHR = null;
             }
+        }
+
+        async function cancelProcessing() {
+            if (!currentUploadXHR) return;
+            try {
+                const job = await api.request('/api/processing_status');
+                if (!job.is_processing) throw new Error('No active update. Check the upload result.');
+                await api.request('/api/cancel_processing', {
+                    method: 'POST', body: JSON.stringify({job_id:job.job_id})
+                });
+                document.getElementById('cancelBtn').disabled = true;
+                showStatus('uploadStatus', 'Cancellation requested. Waiting for confirmation.', 'info');
+            } catch (err) { showStatus('uploadStatus', err.message, 'error'); }
         }
 
         function resetUploadForm() {

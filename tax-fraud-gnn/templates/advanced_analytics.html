@@ -15,16 +15,16 @@
     <nav class="navbar">
         <div class="navbar-container">
             <div class="navbar-brand">
-                <img src="{{ url_for('static', filename='images/logo.png') }}" alt="NETRATAX Logo" class="navbar-logo">
+                <div class="navbar-logo">👁️</div>
                 <h1>NETRATAX</h1>
             </div>
             <ul class="navbar-menu">
                 <li><a href="/landing" class="nav-link">Home</a></li>
                 <li><a href="/dashboard" class="nav-link">Dashboard</a></li>
-                <li><a href="/companies" class="nav-link">Companies</a></li>
-                <li><a href="/advanced-analytics" class="nav-link active">Advanced Analytics</a></li>
                 <li><a href="/upload" class="nav-link">Upload</a></li>
-                <li><a href="/chatbot" class="nav-link">Chatbox</a></li>
+                <li><a href="/fraud-analysis.html" class="nav-link">Fraud Analysis</a></li>
+                <li><a href="/advanced-analytics" class="nav-link active">Advanced Analytics</a></li>
+                <li><a href="/chatbot" class="nav-link">AI Assistant</a></li>
             </ul>
             <div class="nav-actions">
                 <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">
@@ -55,9 +55,9 @@
 
         <!-- Heatmap Section -->
         <div class="chart-container full-width" style="margin-bottom: 2rem;">
-            <h3>🔥 Transaction Risk Heatmap</h3>
+            <h3>🔥 Centrality Score Heatmap</h3>
             <p style="color: var(--text-secondary); margin-bottom: 1rem;">
-                Heatmap showing risk scores for transactions between different companies.
+                Network centrality metrics (Degree, Betweenness, Closeness) for top companies showing their importance in the transaction network.
             </p>
             <div id="riskHeatmap" style="height: 500px;"></div>
         </div>
@@ -104,6 +104,7 @@
 
     <!-- Scripts -->
     <script src="{{ url_for('static', filename='js/theme.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/backend-status-checker.js') }}"></script>
     <script src="{{ url_for('static', filename='js/ui-enhancements.js') }}"></script>
     <script src="{{ url_for('static', filename='js/chartConfig.js') }}"></script>
     <script src="{{ url_for('static', filename='js/networkGraph.js') }}"></script>
@@ -111,8 +112,8 @@
     <script src="{{ url_for('static', filename='js/timeline.js') }}"></script>
     
     <script>
-        // Initialize visualizations on load
-        document.addEventListener('DOMContentLoaded', function() {
+        // Initialize visualizations after backend is ready
+        function initializeAdvancedAnalytics() {
             console.log('Advanced Analytics loading...');
             
             // Initialize Network Graph
@@ -135,7 +136,19 @@
             
             // Initialize Treemap
             initTreemap();
-        });
+        }
+        
+        // Wait for backend to be ready before loading data
+        if (typeof BackendStatusChecker !== 'undefined') {
+            BackendStatusChecker.onReady((status) => {
+                console.log('Backend ready, loading advanced analytics...', status);
+                initializeAdvancedAnalytics();
+            });
+        } else {
+            // Fallback: load immediately if status checker not available
+            console.warn('BackendStatusChecker not found, loading advanced analytics immediately');
+            document.addEventListener('DOMContentLoaded', initializeAdvancedAnalytics);
+        }
         
         async function initNetworkGraph() {
             const networkGraph = new NetworkGraph('networkGraph');
@@ -151,15 +164,69 @@
         }
         
         async function initHeatmap() {
-            const heatmap = new Heatmap('riskHeatmap');
-            heatmap.init();
+            console.log('Initializing centrality heatmap...');
+            const container = document.getElementById('riskHeatmap');
+            
+            if (!container) {
+                console.error('Container riskHeatmap not found');
+                return;
+            }
             
             try {
-                const response = await fetch('/api/heatmap-data');
+                const response = await fetch('/api/centrality-heatmap');
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+                
                 const result = await response.json();
-                heatmap.loadData(result.data, result.xLabels, result.yLabels);
+                console.log('Centrality heatmap data received:', result);
+                
+                // Check for errors
+                if (result.error) {
+                    throw new Error(result.error);
+                }
+                
+                // Render using Plotly (the endpoint returns Plotly-ready data)
+                if (result.data && result.layout) {
+                    const layout = {
+                        ...result.layout,
+                        title: 'Centrality Score Heatmap',
+                        font: {
+                            color: getThemeColors().textColor
+                        },
+                        paper_bgcolor: 'rgba(0,0,0,0)',
+                        plot_bgcolor: 'rgba(0,0,0,0)',
+                        xaxis: {
+                            ...result.layout.xaxis,
+                            tickfont: { color: getThemeColors().textColor }
+                        },
+                        yaxis: {
+                            ...result.layout.yaxis,
+                            tickfont: { color: getThemeColors().textColor }
+                        }
+                    };
+                    
+                    Plotly.newPlot('riskHeatmap', result.data, layout, {
+                        responsive: true,
+                        displayModeBar: true,
+                        displaylogo: false,
+                        modeBarButtonsToRemove: ['pan2d', 'lasso2d', 'select2d']
+                    });
+                    
+                    console.log('Centrality heatmap rendered successfully');
+                } else {
+                    throw new Error('Invalid heatmap data format - missing data or layout');
+                }
             } catch (error) {
-                console.error('Error loading heatmap:', error);
+                console.error('Error loading centrality heatmap:', error);
+                container.innerHTML = `
+                    <div style="text-align: center; padding: 40px; color: #dc3545;">
+                        <p style="font-size: 16px; font-weight: bold;">⚠️ Error loading heatmap</p>
+                        <p style="font-size: 14px; margin-top: 10px;">${error.message}</p>
+                        <p style="font-size: 12px; margin-top: 10px; color: #6c757d;">Check console for details</p>
+                    </div>
+                `;
             }
         }
         

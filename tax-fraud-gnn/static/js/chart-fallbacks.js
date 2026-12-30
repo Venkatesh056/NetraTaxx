@@ -199,23 +199,30 @@ async function loadChartWithFallback(containerId, apiEndpoint, fallbackDataFn) {
         }
         
         // Render actual data with enhanced hover
+        console.log(`✓ Using live API data for ${containerId}`);
         const themedLayout = applyThemeToLayout(data.layout);
         
         // Ensure container has proper positioning
-        const container = document.getElementById(containerId);
-        if (container) {
-            container.style.position = 'relative';
-            container.style.transform = 'none';
+        const chartContainer = document.getElementById(containerId);
+        if (chartContainer) {
+            chartContainer.style.position = 'relative';
+            chartContainer.style.transform = 'none';
         }
         
-        Plotly.newPlot(containerId, data.data, themedLayout, {
+        // DISABLE Plotly's default tooltips - we'll use custom ones
+        const enhancedData = data.data.map(trace => ({
+            ...trace,
+            hoverinfo: 'skip'  // Disable default Plotly tooltips
+        }));
+        
+        Plotly.newPlot(containerId, enhancedData, themedLayout, {
             responsive: true,
             displayModeBar: true,
             displaylogo: false,
             modeBarButtonsToRemove: ['pan2d', 'lasso2d', 'select2d']
         }).then(() => {
             // Force Plotly to recalculate positions after render
-            if (container) {
+            if (chartContainer) {
                 Plotly.Plots.resize(containerId);
             }
         });
@@ -231,33 +238,38 @@ async function loadChartWithFallback(containerId, apiEndpoint, fallbackDataFn) {
             const themedLayout = applyThemeToLayout(fallbackData.layout);
             
             // Ensure container has proper positioning
-            const container = document.getElementById(containerId);
-            if (container) {
-                container.style.position = 'relative';
-                container.style.transform = 'none';
+            const fallbackContainer = document.getElementById(containerId);
+            if (fallbackContainer) {
+                fallbackContainer.style.position = 'relative';
+                fallbackContainer.style.transform = 'none';
             }
             
-            Plotly.newPlot(containerId, fallbackData.data, themedLayout, {
+            // DISABLE Plotly's default tooltips - we'll use custom ones
+            const enhancedFallbackData = fallbackData.data.map(trace => ({
+                ...trace,
+                hoverinfo: 'skip'  // Disable default Plotly tooltips
+            }));
+            
+            Plotly.newPlot(containerId, enhancedFallbackData, themedLayout, {
                 responsive: true,
                 displayModeBar: true,
                 displaylogo: false,
                 modeBarButtonsToRemove: ['pan2d', 'lasso2d', 'select2d']
             }).then(() => {
                 // Force Plotly to recalculate positions after render
-                if (container) {
+                if (fallbackContainer) {
                     Plotly.Plots.resize(containerId);
                 }
             });
             
             // Add watermark to show it's demo data
-            const container = document.getElementById(containerId);
-            if (container) {
+            if (fallbackContainer) {
                 const watermark = document.createElement('div');
                 watermark.className = 'chart-demo-watermark';
                 watermark.textContent = '📊 Demo Data';
                 watermark.title = 'Backend API not available - showing sample data';
-                container.style.position = 'relative';
-                container.appendChild(watermark);
+                fallbackContainer.style.position = 'relative';
+                fallbackContainer.appendChild(watermark);
             }
         } else {
             showChartError(containerId, 'Chart data unavailable');

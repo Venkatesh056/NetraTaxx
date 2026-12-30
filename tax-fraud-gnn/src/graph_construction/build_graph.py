@@ -51,7 +51,7 @@ class GraphBuilder:
         for _, row in companies.iterrows():
             try:
                 G.add_node(
-                    int(row["company_id"]),
+                    str(row["company_id"]).strip(),
                     turnover=float(row.get("turnover", 0)),
                     location=str(row.get("location", "Unknown")),
                     is_fraud=int(row.get("is_fraud", 0)),
@@ -69,8 +69,8 @@ class GraphBuilder:
         # Add edges with attributes
         for _, row in invoices.iterrows():
             try:
-                seller = int(row["seller_id"])
-                buyer = int(row["buyer_id"])
+                seller = str(row["seller_id"]).strip()
+                buyer = str(row["buyer_id"]).strip()
                 
                 # Only add edge if both nodes exist
                 if seller in G and buyer in G:
@@ -143,7 +143,7 @@ class GraphBuilder:
             edge_index=edge_index,
             edge_attr=edge_attr,
             y=y,
-            node_ids=torch.tensor(node_list, dtype=torch.long)
+            node_ids=torch.arange(len(node_list), dtype=torch.long)
         )
         
         return data, node_list, node_to_idx
@@ -202,7 +202,7 @@ class GraphBuilder:
             logger.info(f"✓ Node mappings: {self.graph_path / 'node_mappings.pkl'}")
             
             # Save NetworkX graph
-            nx.write_gpickle(G, self.graph_path / "networkx_graph.gpickle")
+            (self.graph_path / "networkx_graph.gpickle").write_bytes(pickle.dumps(G))
             logger.info(f"✓ NetworkX graph: {self.graph_path / 'networkx_graph.gpickle'}")
             
             logger.info("=" * 60)

@@ -180,6 +180,111 @@ def run_wcc(graph):
     return wcc_map
 
 
+def run_centrality_metrics(graph, nodes):
+    """
+    Calculate centrality metrics for all nodes.
+    Returns: dict with degree, betweenness, closeness centrality
+    """
+    try:
+        logger.info("Calculating centrality metrics...")
+        
+        # Degree Centrality
+        degree_centrality = nx.degree_centrality(graph)
+        logger.info(f"✓ Degree centrality computed for {len(degree_centrality)} nodes")
+        
+        # Betweenness Centrality
+        betweenness_centrality = nx.betweenness_centrality(graph)
+        logger.info(f"✓ Betweenness centrality computed for {len(betweenness_centrality)} nodes")
+        
+        # Closeness Centrality (handle disconnected graphs)
+        try:
+            closeness_centrality = {}
+            if graph.is_directed():
+                # For directed graphs, use weakly connected components
+                for component in nx.weakly_connected_components(graph):
+                    subgraph = graph.subgraph(component).to_undirected()
+                    local_closeness = nx.closeness_centrality(subgraph)
+                    closeness_centrality.update(local_closeness)
+            else:
+                closeness_centrality = nx.closeness_centrality(graph)
+            logger.info(f"✓ Closeness centrality computed for {len(closeness_centrality)} nodes")
+        except Exception as e:
+            logger.warning(f"Could not compute closeness centrality: {e}")
+            closeness_centrality = {node: 0.0 for node in graph.nodes()}
+        
+        return {
+            "degree": degree_centrality,
+            "betweenness": betweenness_centrality,
+            "closeness": closeness_centrality
+        }
+    
+    except Exception as e:
+        logger.error(f"Error calculating centrality metrics: {e}")
+        return {"degree": {}, "betweenness": {}, "closeness": {}}
+
+
+def get_centrality_data_as_df(graph, nodes, centrality_metrics):
+    """
+    Convert centrality metrics to a DataFrame for API response.
+    Returns list of dicts with company_id and centrality scores.
+    """
+    import pandas as pd
+    
+    try:
+        data = []
+        for node_id, node_attrs in nodes.items():
+            gstin = node_attrs.get("gstin", str(node_id))
+            
+            degree = centrality_metrics.get("degree", {}).get(node_id, 0.0)
+            betweenness = centrality_metrics.get("betweenness", {}).get(node_id, 0.0)
+            closeness = centrality_metrics.get("closeness", {}).get(node_id, 0.0)
+            
+            data.append({
+                "company_id": gstin,
+                "degree_centrality": float(degree),
+                "betweenness_centrality": float(betweenness),
+                "closeness_centrality": float(closeness)
+            })
+        
+        return pd.DataFrame(data)
+    
+    except Exception as e:
+        logger.error(f"Error converting centrality data to DataFrame: {e}")
+        return pd.DataFrame()
+
+
+def write_centrality_to_neo4j(nodes, centrality_metrics):
+    """Write centrality metrics back to Neo4j for persistence."""
+    try:
+        logger.info("Writing centrality metrics to Neo4j...")
+        
+        with driver.session() as session:
+            for node_id in nodes.keys():
+                degree = centrality_metrics.get("degree", {}).get(node_id, 0.0)
+                betweenness = centrality_metrics.get("betweenness", {}).get(node_id, 0.0)
+                closeness = centrality_metrics.get("closeness", {}).get(node_id, 0.0)
+                
+                session.run(
+                    """
+                    MATCH (c:Company) WHERE id(c) = $node_id
+                    SET c.degree_centrality = $degree,
+                        c.betweenness_centrality = $betweenness,
+                        c.closeness_centrality = $closeness
+                    """,
+                    node_id=node_id,
+                    degree=float(degree),
+                    betweenness=float(betweenness),
+                    closeness=float(closeness)
+                )
+        
+        logger.info("✓ Centrality metrics written to Neo4j")
+        return True
+    
+    except Exception as e:
+        logger.error(f"Error writing centrality metrics to Neo4j: {e}")
+        return False
+
+
 def write_properties_to_neo4j(nodes, pagerank, community_map, wcc_map):
     """Write PageRank, community_id, and wcc_id back to Neo4j."""
     logger.info("Writing properties back to Neo4j...")
@@ -255,6 +360,106 @@ def report_large_communities(min_size=4):
             print(f"{i}. Community {comm_id}: {size} members, Samples: {samples}")
 
 
+def sync_accumulated_data_to_neo4j(companies_df, invoices_df, fraud_proba=None, upload_id=None):
+    """
+    Sync accumulated companies and invoices dataframes to Neo4j.
+    Called from app.py after incremental learning.
+    
+    Args:
+        companies_df: Accumulated pandas DataFrame of companies
+        invoices_df: Accumulated pandas DataFrame of invoices
+        fraud_proba: Optional numpy array of fraud probabilities
+        upload_id: Optional upload ID for tracking
+    
+    Returns:
+        bool: True if sync successful, False otherwise
+    """
+    try:
+        logger.info(f"Starting Neo4j sync for {len(companies_df)} companies and {len(invoices_df)} invoices...")
+        
+        with driver.session() as session:
+            # Sync companies
+            for idx, (_, row) in enumerate(companies_df.iterrows()):
+                company_id = str(row["company_id"]).strip()
+                turnover = float(row.get("turnover", 0))
+                is_fraud = int(row.get("is_fraud", 0))
+                
+                # Add fraud probability if available
+                fraud_prob = 0.0
+                if fraud_proba is not None and idx < len(fraud_proba):
+                    fraud_prob = float(fraud_proba[idx])
+                
+                # MERGE ensures idempotent updates - if company exists, update; else create
+                session.run(
+                    """
+                    MERGE (c:Company {company_id: $company_id})
+                    SET c.turnover = $turnover,
+                        c.is_fraud = $is_fraud,
+                        c.fraud_probability = $fraud_prob,
+                        c.last_updated = timestamp(),
+                        c.upload_id = $upload_id
+                    """,
+                    company_id=company_id,
+                    turnover=turnover,
+                    is_fraud=is_fraud,
+                    fraud_prob=fraud_prob,
+                    upload_id=upload_id or "manual"
+                )
+            
+            logger.info(f"✓ Synced {len(companies_df)} companies to Neo4j")
+            
+            # Sync invoices
+            for _, row in invoices_df.iterrows():
+                seller_id = str(row["seller_id"]).strip()
+                buyer_id = str(row["buyer_id"]).strip()
+                invoice_id = str(row.get("invoice_id", f"{seller_id}_{buyer_id}"))
+                amount = float(row.get("amount", 0))
+                
+                # Create/update invoice and relationships
+                session.run(
+                    """
+                    MATCH (seller:Company {company_id: $seller_id})
+                    MATCH (buyer:Company {company_id: $buyer_id})
+                    MERGE (inv:Invoice {invoice_id: $invoice_id})
+                    SET inv.amount = $amount,
+                        inv.last_updated = timestamp(),
+                        inv.upload_id = $upload_id
+                    MERGE (seller)-[:ISSUED_TO]->(inv)
+                    MERGE (inv)-[:ISSUED_BY]->(buyer)
+                    """,
+                    seller_id=seller_id,
+                    buyer_id=buyer_id,
+                    invoice_id=invoice_id,
+                    amount=amount,
+                    upload_id=upload_id or "manual"
+                )
+            
+            logger.info(f"✓ Synced {len(invoices_df)} invoices to Neo4j")
+            
+            # Update graph statistics
+            session.run(
+                """
+                MERGE (stats:GraphStats {id: "current"})
+                SET stats.total_companies = $total_companies,
+                    stats.total_invoices = $total_invoices,
+                    stats.last_sync = timestamp(),
+                    stats.last_upload_id = $upload_id
+                """,
+                total_companies=len(companies_df),
+                total_invoices=len(invoices_df),
+                upload_id=upload_id or "manual"
+            )
+            
+            logger.info("✓ Updated Neo4j graph statistics")
+        
+        logger.info("✓ Neo4j sync completed successfully")
+        return True
+    
+    except Exception as e:
+        logger.error(f"Error syncing to Neo4j: {e}")
+        return False
+
+
 
 def run_all_analytics():
     """Run complete analytics pipeline: load data, export, analyze, write back, report."""
@@ -276,9 +481,13 @@ def run_all_analytics():
         pagerank = run_pagerank(G)
         community_map = run_louvain(G)
         wcc_map = run_wcc(G)
+        
+        # Calculate centrality metrics
+        centrality_metrics = run_centrality_metrics(G, nodes)
 
         # Write results back to Neo4j
         write_properties_to_neo4j(nodes, pagerank, community_map, wcc_map)
+        write_centrality_to_neo4j(nodes, centrality_metrics)
 
         # Report
         report_top_pagerank(10)

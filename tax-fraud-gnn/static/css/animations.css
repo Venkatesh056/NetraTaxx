@@ -175,6 +175,69 @@
   }
 }
 
+@keyframes gradientShift {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes fadeOut {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes slideUp {
+  from {
+    transform: translateY(100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@keyframes scaleUp {
+  from {
+    transform: scale(0.8);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes rotateIn {
+  from {
+    transform: rotate(-180deg);
+    opacity: 0;
+  }
+  to {
+    transform: rotate(0deg);
+    opacity: 1;
+  }
+}
+
 @keyframes countUp {
   from {
     opacity: 0;
@@ -265,6 +328,26 @@
 
 .hover-border:hover::before {
   left: 100%;
+}
+
+/* 3D Transform Effects */
+.hover-3d {
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  transform-style: preserve-3d;
+}
+
+.hover-3d:hover {
+  transform: perspective(1000px) rotateX(5deg) rotateY(5deg) translateZ(10px);
+  box-shadow: 0 20px 40px rgba(47, 65, 86, 0.3);
+}
+
+.hover-tilt {
+  transition: transform 0.3s ease;
+  transform-style: preserve-3d;
+}
+
+.hover-tilt:hover {
+  transform: perspective(1000px) rotateY(10deg);
 }
 
 /* ============================================================================
@@ -530,6 +613,65 @@
 
 .smooth-transition-slow {
   transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Transition Utility Classes */
+.transition-fast {
+  transition: all 0.15s ease;
+}
+
+.transition-normal {
+  transition: all 0.3s ease;
+}
+
+.transition-slow {
+  transition: all 0.5s ease;
+}
+
+.transition-colors {
+  transition: color 0.3s ease, background-color 0.3s ease, border-color 0.3s ease;
+}
+
+.transition-transform {
+  transition: transform 0.3s ease;
+}
+
+.transition-opacity {
+  transition: opacity 0.3s ease;
+}
+
+.transition-shadow {
+  transition: box-shadow 0.3s ease;
+}
+
+/* ============================================================================
+   Animated Gradient Backgrounds
+   ============================================================================ */
+
+.gradient-animated {
+  background: linear-gradient(135deg, #2F4156, #700034, #2F4156);
+  background-size: 200% 200%;
+  animation: gradientShift 8s ease infinite;
+}
+
+.gradient-navy-crimson {
+  background: linear-gradient(135deg, #2F4156 0%, #700034 100%);
+  background-size: 200% 200%;
+  transition: background-position 0.5s ease;
+}
+
+.gradient-navy-crimson:hover {
+  background-position: 100% 0;
+}
+
+.gradient-navy-sand {
+  background: linear-gradient(135deg, #2F4156 0%, #C3A582 100%);
+  background-size: 200% 200%;
+}
+
+.gradient-crimson-sand {
+  background: linear-gradient(135deg, #700034 0%, #C3A582 100%);
+  background-size: 200% 200%;
 }
 
 /* ============================================================================

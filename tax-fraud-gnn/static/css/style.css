@@ -164,10 +164,23 @@ body[data-theme="dark"] .theme-icon-dark {
 }
 
 .navbar-logo {
+    font-size: 36px;
+    line-height: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 45px;
     height: 45px;
-    width: auto;
-    object-fit: contain;
-    transition: opacity 0.3s ease;
+    background: linear-gradient(135deg, var(--navy) 0%, var(--crimson-depth) 100%);
+    border-radius: 50%;
+    padding: 5px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.navbar-logo:hover {
+    transform: scale(1.1) rotate(5deg);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3);
 }
 
 .navbar-brand h1 {
@@ -373,6 +386,19 @@ h3 {
 .chart-container:hover {
     box-shadow: 0 8px 20px var(--shadow);
     /* REMOVED transform: translateY(-2px); - this breaks Plotly tooltips */
+}
+
+/* ==========================================================================
+     Plotly tooltip adjustments
+     - Hide Plotly's default hover labels so our custom, global tooltip
+         can be used without being clipped or duplicated.
+     - Target the hover layers specifically to avoid affecting other UI.
+    ========================================================================== */
+.js-plotly-plot .hoverlayer,
+.js-plotly-plot .hovertext,
+.plotly .hoverlayer,
+.plotly .hovertext {
+        display: none !important;
 }
 
 .chart-container.full-width {

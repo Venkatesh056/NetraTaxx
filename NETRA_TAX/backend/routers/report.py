@@ -20,7 +20,7 @@ from routers.auth import get_current_user
 router = APIRouter()
 logger = logging.getLogger(__name__)
 
-REPORTS_DIR = Path(__file__).parent.parent / "static_reports"
+REPORTS_DIR = Path(__file__).resolve().parents[3] / "docs" / "reports" / "private" / "audit"
 REPORTS_DIR.mkdir(parents=True, exist_ok=True)
 
 @router.get("/generate_pdf")
