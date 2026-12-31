@@ -46,19 +46,19 @@ function getRiskLevelBadge(riskScore) {
     if (riskScore > 0.7) {
         return {
             level: 'HIGH',
-            color: '#ef4444',
+            color: 'var(--nt-blue)',
             icon: '🔴'
         };
     } else if (riskScore > 0.3) {
         return {
             level: 'MEDIUM',
-            color: '#f59e0b',
+            color: 'var(--nt-medium)',
             icon: '🟡'
         };
     } else {
         return {
             level: 'LOW',
-            color: '#10b981',
+            color: 'var(--nt-green)',
             icon: '🟢'
         };
     }
@@ -76,7 +76,7 @@ function showNotification(message, type = 'info') {
         top: 20px;
         right: 20px;
         padding: 16px 24px;
-        background: ${type === 'error' ? '#ef4444' : type === 'success' ? '#10b981' : type === 'warning' ? '#f59e0b' : '#3b82f6'};
+        background: ${type === 'error' ? 'var(--nt-blue)' : type === 'success' ? 'var(--nt-green)' : type === 'warning' ? 'var(--nt-warning-ink)' : 'var(--nt-navy)'};
         color: white;
         border-radius: 8px;
         box-shadow: 0 4px 12px rgba(0,0,0,0.15);
@@ -110,8 +110,8 @@ function showSpinner(container) {
         transform: translate(-50%, -50%);
         width: 40px;
         height: 40px;
-        border: 4px solid #f3f3f3;
-        border-top: 4px solid #3b82f6;
+        border: 4px solid var(--nt-paper);
+        border-top: 4px solid var(--nt-navy);
         border-radius: 50%;
         animation: spin 1s linear infinite;
         z-index: 1000;

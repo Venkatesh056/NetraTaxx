@@ -257,9 +257,9 @@ function formatTimeAgo(timestamp) {
 }
 
 function getRiskLevelBadge(score) {
-    if (score > 0.7) return { level: 'High', class: 'high', color: '#DC3545' };
-    if (score > 0.3) return { level: 'Medium', class: 'medium', color: '#E8A838' };
-    return { level: 'Low', class: 'low', color: '#28A745' };
+    if (score > 0.7) return { level: 'High', class: 'high', color: 'var(--nt-blue)' };
+    if (score > 0.3) return { level: 'Medium', class: 'medium', color: 'var(--nt-medium)' };
+    return { level: 'Low', class: 'low', color: 'var(--nt-green)' };
 }
 
 function validateGSTIN(gstin) {
@@ -289,10 +289,10 @@ function showNotification(message, type = 'info', duration = 3000) {
     `;
 
     const bgColors = {
-        success: '#28A745',
-        error: '#DC3545',
-        warning: '#E8A838',
-        info: '#2F4156',
+        success: 'var(--nt-green)',
+        error: 'var(--nt-blue)',
+        warning: 'var(--nt-warning-ink)',
+        info: 'var(--nt-navy)',
     };
 
     notification.style.backgroundColor = bgColors[type] || bgColors.info;
@@ -311,8 +311,8 @@ function showSpinner(container) {
     spinner.innerHTML = `
         <div style="display: flex; justify-content: center; align-items: center; height: 200px;">
             <div style="
-                border: 4px solid #EEF1F6;
-                border-top: 4px solid #2F4156;
+                border: 4px solid var(--nt-paper);
+                border-top: 4px solid var(--nt-navy);
                 border-radius: 50%;
                 width: 40px;
                 height: 40px;

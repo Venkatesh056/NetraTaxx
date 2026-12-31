@@ -76,6 +76,11 @@
             </a>`);
     }
 
+    // Keep the decorative renderer independent of account and navigation events.
+    const backdrop = document.createElement('script');
+    backdrop.src = '/js/transaction-wave.js';
+    document.head.append(backdrop);
+
     const theme = nav.querySelector('.nt-theme');
     const syncTheme = () => theme.setAttribute('aria-pressed', String(document.body.dataset.theme === 'dark'));
     document.body.dataset.theme = localStorage.getItem('theme') === 'dark' ? 'dark' : 'light';

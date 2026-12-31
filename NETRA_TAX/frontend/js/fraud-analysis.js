@@ -6,15 +6,6 @@
 // Backend API Configuration
 const API_BASE_URL = window.location.origin;
 
-// Navy Color Palette
-const NAVY_COLORS = {
-    navy: '#2F4156',
-    crimsonDepth: '#700034',
-    warmSand: '#C3A582',
-    softPearl: '#F7F2F0',
-    obsidianBlack: '#1B1616'
-};
-
 // Global state
 let currentRiskThreshold = 0.5;
 let currentLocation = '';
@@ -58,7 +49,6 @@ function setupEventListeners() {
             const value = parseFloat(this.value);
             currentRiskThreshold = value;
             thresholdValue.textContent = value.toFixed(2);
-            thresholdValue.style.color = NAVY_COLORS.crimsonDepth;
         });
         
         // Initialize display value
@@ -214,7 +204,7 @@ function loadAllCompaniesData() {
             console.error('❌ Error loading companies:', error);
             showError('Failed to load companies data');
             if (tbody) {
-                tbody.innerHTML = '<tr><td colspan="7" class="text-center" style="color: #e74c3c;">❌ Error loading data. Please refresh the page.</td></tr>';
+                tbody.innerHTML = '<tr><td colspan="7" class="text-center" style="color: var(--nt-high);">❌ Error loading data. Please refresh the page.</td></tr>';
             }
         });
 }
@@ -326,10 +316,10 @@ function displayCompanies(companies) {
         // Location
         const location = company.location && company.location !== 'Unknown' && company.location !== 'nan'
             ? company.location 
-            : '<span style="color: #C3A582;">—</span>';
+            : '<span style="color: var(--nt-muted);">—</span>';
         
         // Turnover - handle all possible cases
-        let turnover = '<span style="color: #C3A582;">—</span>';
+        let turnover = '<span style="color: var(--nt-muted);">—</span>';
         if (company.turnover !== undefined && company.turnover !== null && company.turnover !== 'Unknown') {
             const turnoverNum = parseFloat(company.turnover);
             if (!isNaN(turnoverNum) && turnoverNum > 0) {
@@ -340,7 +330,7 @@ function displayCompanies(companies) {
         }
         
         // Fraud Probability - handle all possible cases
-        let fraudProb = '<span style="color: #C3A582;">—</span>';
+        let fraudProb = '<span style="color: var(--nt-muted);">—</span>';
         if (company.fraud_probability !== undefined && company.fraud_probability !== null && company.fraud_probability !== 'Unknown') {
             const fraudProbNum = parseFloat(company.fraud_probability);
             if (!isNaN(fraudProbNum)) {
@@ -424,17 +414,17 @@ function displayCompanyDetail(company) {
     // Handle location display
     const location = company.location && company.location !== 'Unknown' && company.location !== 'nan' 
         ? company.location 
-        : '<span style="color: #C3A582;">Not Available</span>';
+        : '<span style="color: var(--nt-muted);">Not Available</span>';
     
     // Handle fraud probability display
     const fraudProbDisplay = company.fraud_probability !== undefined && company.fraud_probability !== null
         ? (company.fraud_probability * 100).toFixed(2) + '%'
-        : '<span style="color: #C3A582;">N/A</span>';
+        : '<span style="color: var(--nt-muted);">N/A</span>';
     
     // Handle turnover display
     const turnoverDisplay = company.turnover !== undefined && company.turnover !== null && company.turnover > 0
         ? '₹' + company.turnover.toLocaleString('en-IN', {maximumFractionDigits: 2})
-        : '<span style="color: #C3A582;">₹0.00</span>';
+        : '<span style="color: var(--nt-muted);">₹0.00</span>';
 
     const html = `
         <h2>Company #${company.company_id} - ${fraudStatus}</h2>

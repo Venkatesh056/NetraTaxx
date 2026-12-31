@@ -38,21 +38,21 @@
                         <div>
                             <p style="color: var(--gray-dark); font-size: 12px; margin-bottom: 4px;">API Status</p>
                             <div style="display: flex; align-items: center; gap: 8px;">
-                                <div style="width: 12px; height: 12px; border-radius: 50%; background: #27ae60; animation: pulse 2s infinite;"></div>
+                                <div style="width: 12px; height: 12px; border-radius: 50%; background: var(--nt-low); animation: pulse 2s infinite;"></div>
                                 <span style="font-weight: 600;">🟢 Online</span>
                             </div>
                         </div>
                         <div>
                             <p style="color: var(--gray-dark); font-size: 12px; margin-bottom: 4px;">Database</p>
                             <div style="display: flex; align-items: center; gap: 8px;">
-                                <div style="width: 12px; height: 12px; border-radius: 50%; background: #27ae60; animation: pulse 2s infinite;"></div>
+                                <div style="width: 12px; height: 12px; border-radius: 50%; background: var(--nt-low); animation: pulse 2s infinite;"></div>
                                 <span style="font-weight: 600;">🟢 Connected</span>
                             </div>
                         </div>
                         <div>
                             <p style="color: var(--gray-dark); font-size: 12px; margin-bottom: 4px;">GNN Model</p>
                             <div style="display: flex; align-items: center; gap: 8px;">
-                                <div style="width: 12px; height: 12px; border-radius: 50%; background: #27ae60; animation: pulse 2s infinite;"></div>
+                                <div style="width: 12px; height: 12px; border-radius: 50%; background: var(--nt-low); animation: pulse 2s infinite;"></div>
                                 <span style="font-weight: 600;">🟢 Loaded</span>
                             </div>
                         </div>
@@ -115,7 +115,7 @@
                     <button class="btn btn-secondary" onclick="triggerDatabaseBackup()">💾 Backup Database</button>
                     <button class="btn btn-secondary" onclick="retrainModel()">🤖 Retrain GNN Model</button>
                     <button class="btn btn-secondary" onclick="clearCache()">🗑 Clear Cache</button>
-                    <button class="btn" style="background-color: #f39c12; color: white;" onclick="restartServices()">⚡ Restart Services</button>
+                    <button class="btn" style="background-color: var(--nt-blue); color: white;" onclick="restartServices()">⚡ Restart Services</button>
                 </div>
             </div>
         </div>
@@ -146,7 +146,7 @@
                                 <td>admin</td>
                                 <td>admin@netra.gov.in</td>
                                 <td>System Administrator</td>
-                                <td><span style="background: #114C5A; color: white; padding: 4px 8px; border-radius: 4px; font-size: 12px; font-weight: 600;">Admin</span></td>
+                                <td><span style="background: var(--nt-green); color: white; padding: 4px 8px; border-radius: 4px; font-size: 12px; font-weight: 600;">Admin</span></td>
                                 <td><span style="color: var(--success-color); font-weight: 600;">✓ Active</span></td>
                                 <td>Just now</td>
                                 <td>
@@ -189,7 +189,7 @@
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; gap: 12px;">
                 <h3 style="font-size: 16px; color: var(--primary-color); font-weight: 600;">System Logs</h3>
                 <div style="display: flex; gap: 8px;">
-                    <select id="logFilterLevel" onchange="filterLogs()" style="padding: 8px 12px; border: 1px solid #bdc3c7; border-radius: 8px; font-size: 13px;">
+                    <select id="logFilterLevel" onchange="filterLogs()" style="padding: 8px 12px; border: 1px solid var(--nt-field); border-radius: 8px; font-size: 13px;">
                         <option value="">All Levels</option>
                         <option value="error">Errors</option>
                         <option value="warning">Warnings</option>
@@ -215,7 +215,7 @@
                         <tbody id="logsTable">
                             <tr>
                                 <td>2024-01-15 14:32:15</td>
-                                <td><span style="background: #27ae60; color: white; padding: 2px 6px; border-radius: 3px; font-size: 11px; font-weight: 600;">INFO</span></td>
+                                <td><span style="background: var(--nt-accent); color: white; padding: 2px 6px; border-radius: 3px; font-size: 11px; font-weight: 600;">INFO</span></td>
                                 <td>API</td>
                                 <td>User login successful</td>
                                 <td>admin</td>
@@ -229,7 +229,7 @@
                             </tr>
                             <tr>
                                 <td>2024-01-15 14:15:20</td>
-                                <td><span style="background: #27ae60; color: white; padding: 2px 6px; border-radius: 3px; font-size: 11px; font-weight: 600;">INFO</span></td>
+                                <td><span style="background: var(--nt-accent); color: white; padding: 2px 6px; border-radius: 3px; font-size: 11px; font-weight: 600;">INFO</span></td>
                                 <td>GNN Model</td>
                                 <td>Inference completed: 1,234 companies analyzed</td>
                                 <td>system</td>
@@ -257,7 +257,7 @@
                             <label style="font-weight: 600; color: var(--primary-color); margin-bottom: 8px; display: block;">High Risk Threshold</label>
                             <div style="display: flex; gap: 8px;">
                                 <input type="range" id="highRiskThreshold" min="0" max="1" step="0.01" value="0.7" style="flex: 1;" />
-                                <input type="number" id="highRiskValue" min="0" max="1" step="0.01" value="0.7" style="width: 80px; padding: 8px; border: 1px solid #bdc3c7; border-radius: 8px;" />
+                                <input type="number" id="highRiskValue" min="0" max="1" step="0.01" value="0.7" style="width: 80px; padding: 8px; border: 1px solid var(--nt-field); border-radius: 8px;" />
                             </div>
                         </div>
 
@@ -265,7 +265,7 @@
                             <label style="font-weight: 600; color: var(--primary-color); margin-bottom: 8px; display: block;">Medium Risk Threshold</label>
                             <div style="display: flex; gap: 8px;">
                                 <input type="range" id="mediumRiskThreshold" min="0" max="1" step="0.01" value="0.3" style="flex: 1;" />
-                                <input type="number" id="mediumRiskValue" min="0" max="1" step="0.01" value="0.3" style="width: 80px; padding: 8px; border: 1px solid #bdc3c7; border-radius: 8px;" />
+                                <input type="number" id="mediumRiskValue" min="0" max="1" step="0.01" value="0.3" style="width: 80px; padding: 8px; border: 1px solid var(--nt-field); border-radius: 8px;" />
                             </div>
                         </div>
 
@@ -286,17 +286,17 @@
                     <div style="display: flex; flex-direction: column; gap: 12px;">
                         <div>
                             <label style="font-weight: 600; color: var(--primary-color); margin-bottom: 4px; display: block;">SMTP Server</label>
-                            <input type="text" value="smtp.gmail.com" style="width: 100%; padding: 8px; border: 1px solid #bdc3c7; border-radius: 8px;" />
+                            <input type="text" value="smtp.gmail.com" style="width: 100%; padding: 8px; border: 1px solid var(--nt-field); border-radius: 8px;" />
                         </div>
 
                         <div>
                             <label style="font-weight: 600; color: var(--primary-color); margin-bottom: 4px; display: block;">SMTP Port</label>
-                            <input type="number" value="587" style="width: 100%; padding: 8px; border: 1px solid #bdc3c7; border-radius: 8px;" />
+                            <input type="number" value="587" style="width: 100%; padding: 8px; border: 1px solid var(--nt-field); border-radius: 8px;" />
                         </div>
 
                         <div>
                             <label style="font-weight: 600; color: var(--primary-color); margin-bottom: 4px; display: block;">From Email</label>
-                            <input type="email" value="alerts@netra.gov.in" style="width: 100%; padding: 8px; border: 1px solid #bdc3c7; border-radius: 8px;" />
+                            <input type="email" value="alerts@netra.gov.in" style="width: 100%; padding: 8px; border: 1px solid var(--nt-field); border-radius: 8px;" />
                         </div>
 
                         <button class="btn btn-primary" onclick="testEmailConfig()">🧪 Test Configuration</button>
@@ -315,22 +315,22 @@
             <form onsubmit="submitAddUser(event)">
                 <div class="form-group">
                     <label style="font-weight: 600; color: var(--primary-color); margin-bottom: 8px; display: block;">Username</label>
-                    <input type="text" id="newUsername" style="width: 100%; padding: 10px; border: 1px solid #bdc3c7; border-radius: 8px;" required />
+                    <input type="text" id="newUsername" style="width: 100%; padding: 10px; border: 1px solid var(--nt-field); border-radius: 8px;" required />
                 </div>
 
                 <div class="form-group">
                     <label style="font-weight: 600; color: var(--primary-color); margin-bottom: 8px; display: block;">Email</label>
-                    <input type="email" id="newEmail" style="width: 100%; padding: 10px; border: 1px solid #bdc3c7; border-radius: 8px;" required />
+                    <input type="email" id="newEmail" style="width: 100%; padding: 10px; border: 1px solid var(--nt-field); border-radius: 8px;" required />
                 </div>
 
                 <div class="form-group">
                     <label style="font-weight: 600; color: var(--primary-color); margin-bottom: 8px; display: block;">Full Name</label>
-                    <input type="text" id="newFullName" style="width: 100%; padding: 10px; border: 1px solid #bdc3c7; border-radius: 8px;" required />
+                    <input type="text" id="newFullName" style="width: 100%; padding: 10px; border: 1px solid var(--nt-field); border-radius: 8px;" required />
                 </div>
 
                 <div class="form-group">
                     <label style="font-weight: 600; color: var(--primary-color); margin-bottom: 8px; display: block;">Role</label>
-                    <select id="newRole" style="width: 100%; padding: 10px; border: 1px solid #bdc3c7; border-radius: 8px;" required>
+                    <select id="newRole" style="width: 100%; padding: 10px; border: 1px solid var(--nt-field); border-radius: 8px;" required>
                         <option value="analyst">Analyst</option>
                         <option value="auditor">Auditor</option>
                         <option value="admin">Administrator</option>
@@ -338,7 +338,7 @@
                 </div>
 
                 <div style="margin-top: 24px; display: flex; gap: 12px; justify-content: flex-end;">
-                    <button type="button" class="btn" style="background-color: #bdc3c7; color: white;" onclick="closeModal()">Cancel</button>
+                    <button type="button" class="btn" style="background-color: var(--nt-soft); color: var(--nt-ink);" onclick="closeModal()">Cancel</button>
                     <button type="submit" class="btn btn-primary">Add User</button>
                 </div>
             </form>
@@ -398,7 +398,7 @@
                 userDropdown.innerHTML = `
                     <a href="/profile.html">👤 My Profile</a>
                     <a href="/settings.html">⚙️ Settings</a>
-                    <hr style="margin: 8px 0; border: none; border-top: 1px solid #ecf0f1;">
+                    <hr style="margin: 8px 0; border: none; border-top: 1px solid var(--nt-line);">
                     <a onclick="logoutUser()" style="cursor: pointer;">🚪 Logout</a>
                 `;
             }

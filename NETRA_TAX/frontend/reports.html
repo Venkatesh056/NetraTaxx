@@ -28,7 +28,7 @@
         <div class="table-section" style="margin-bottom: 32px;">
             <h3 style="margin-bottom: 16px; font-size: 18px; color: var(--primary-color); font-weight: 600;">Report Templates</h3>
             <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px;">
-                <div class="report-template" style="background: var(--light-bg); padding: 20px; border-radius: 12px; border: 2px solid #ecf0f1; cursor: pointer; transition: all 300ms ease;" onclick="selectTemplate('comprehensive')">
+                <div class="report-template" style="background: var(--light-bg); padding: 20px; border-radius: 12px; border: 2px solid var(--nt-line); cursor: pointer; transition: all 300ms ease;" onclick="selectTemplate('comprehensive')">
                     <div class="nt-template-icon"><span data-nt-icon="reports" aria-hidden="true"></span></div>
                     <h4 style="color: var(--primary-color); margin-bottom: 8px; font-weight: 600;">Comprehensive Report</h4>
                     <p style="color: var(--gray-dark); font-size: 13px; margin-bottom: 12px;">Complete fraud analysis with GNN risk scores, network patterns, and recommendations</p>
@@ -38,7 +38,7 @@
                     </div>
                 </div>
 
-                <div class="report-template" style="background: var(--light-bg); padding: 20px; border-radius: 12px; border: 2px solid #ecf0f1; cursor: pointer; transition: all 300ms ease;" onclick="selectTemplate('executive')">
+                <div class="report-template" style="background: var(--light-bg); padding: 20px; border-radius: 12px; border: 2px solid var(--nt-line); cursor: pointer; transition: all 300ms ease;" onclick="selectTemplate('executive')">
                     <div class="nt-template-icon"><span data-nt-icon="summary" aria-hidden="true"></span></div>
                     <h4 style="color: var(--primary-color); margin-bottom: 8px; font-weight: 600;">Executive Summary</h4>
                     <p style="color: var(--gray-dark); font-size: 13px; margin-bottom: 12px;">High-level overview with key findings, risk scores, and immediate actions required</p>
@@ -48,7 +48,7 @@
                     </div>
                 </div>
 
-                <div class="report-template" style="background: var(--light-bg); padding: 20px; border-radius: 12px; border: 2px solid #ecf0f1; cursor: pointer; transition: all 300ms ease;" onclick="selectTemplate('network')">
+                <div class="report-template" style="background: var(--light-bg); padding: 20px; border-radius: 12px; border: 2px solid var(--nt-line); cursor: pointer; transition: all 300ms ease;" onclick="selectTemplate('network')">
                     <div class="nt-template-icon"><span data-nt-icon="graph-visualizer" aria-hidden="true"></span></div>
                     <h4 style="color: var(--primary-color); margin-bottom: 8px; font-weight: 600;">Network Analysis</h4>
                     <p style="color: var(--gray-dark); font-size: 13px; margin-bottom: 12px;">Deep-dive into fraud rings, circular trades, and entity relationships</p>
@@ -65,7 +65,7 @@
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
                 <h3 style="font-size: 18px; color: var(--primary-color); font-weight: 600;">Your Reports</h3>
                 <div style="display: flex; gap: 8px;">
-                    <input type="text" id="reportSearch" placeholder="Search reports..." style="padding: 8px 12px; border: 1px solid #bdc3c7; border-radius: 8px; font-size: 13px;" onkeyup="filterReports()" />
+                    <input type="text" id="reportSearch" placeholder="Search reports..." style="padding: 8px 12px; border: 1px solid var(--nt-field); border-radius: 8px; font-size: 13px;" onkeyup="filterReports()" />
                 </div>
             </div>
 
@@ -103,7 +103,7 @@
             <form onsubmit="submitGenerateReport(event)">
                 <div class="form-group">
                     <label style="font-weight: 600; color: var(--primary-color); margin-bottom: 8px; display: block;">Report Type</label>
-                    <select id="reportTypeSelect" style="width: 100%; padding: 10px; border: 1px solid #bdc3c7; border-radius: 8px; font-size: 14px;" required>
+                    <select id="reportTypeSelect" style="width: 100%; padding: 10px; border: 1px solid var(--nt-field); border-radius: 8px; font-size: 14px;" required>
                         <option value="">-- Select Report Type --</option>
                         <option value="comprehensive">Comprehensive Report (1 page)</option>
                         <option value="executive">Executive Summary (1 page)</option>
@@ -113,7 +113,7 @@
 
                 <div class="form-group">
                     <label style="font-weight: 600; color: var(--primary-color); margin-bottom: 8px; display: block;">Company/Entity (GSTIN)</label>
-                    <input type="text" id="reportEntityInput" placeholder="Enter GSTIN or company ID" style="width: 100%; padding: 10px; border: 1px solid #bdc3c7; border-radius: 8px; font-size: 14px;" required />
+                    <input type="text" id="reportEntityInput" placeholder="Enter GSTIN or company ID" style="width: 100%; padding: 10px; border: 1px solid var(--nt-field); border-radius: 8px; font-size: 14px;" required />
                 </div>
 
                 <div class="form-group">
@@ -139,7 +139,7 @@
                 </div>
 
                 <div style="margin-top: 24px; display: flex; gap: 12px; justify-content: flex-end;">
-                    <button type="button" class="btn" style="background-color: #bdc3c7; color: white;" onclick="closeModal()">Cancel</button>
+                    <button type="button" class="btn" style="background-color: var(--nt-soft); color: var(--nt-ink);" onclick="closeModal()">Cancel</button>
                     <button type="submit" class="btn btn-primary">📋 Generate Report</button>
                 </div>
             </form>
@@ -194,7 +194,7 @@
                 userDropdown.innerHTML = `
                     <a href="/profile.html">👤 My Profile</a>
                     <a href="/settings.html">⚙️ Settings</a>
-                    <hr style="margin: 8px 0; border: none; border-top: 1px solid #ecf0f1;">
+                    <hr style="margin: 8px 0; border: none; border-top: 1px solid var(--nt-line);">
                     <a onclick="logoutUser()" style="cursor: pointer;">🚪 Logout</a>
                 `;
             }
@@ -294,7 +294,7 @@
                     <td>
                         <button class="btn btn-small" onclick="downloadReport('${report.id}')">⬇ Download</button>
                         <button class="btn btn-small" onclick="viewReport('${report.id}')" style="background-color: var(--secondary-color); color: var(--dark);">👁 View</button>
-                        <button class="btn btn-small" onclick="deleteReport('${report.id}')" style="background-color: #e74c3c; color: white;">🗑</button>
+                        <button class="btn btn-small" onclick="deleteReport('${report.id}')" style="background-color: var(--nt-high); color: white;">🗑</button>
                     </td>
                 </tr>
             `,
@@ -373,7 +373,7 @@
                     <td>
                         <button class="btn btn-small" onclick="downloadReport('${report.id}')">⬇ Download</button>
                         <button class="btn btn-small" onclick="viewReport('${report.id}')" style="background-color: var(--secondary-color); color: var(--dark);">👁 View</button>
-                        <button class="btn btn-small" onclick="deleteReport('${report.id}')" style="background-color: #e74c3c; color: white;">🗑</button>
+                        <button class="btn btn-small" onclick="deleteReport('${report.id}')" style="background-color: var(--nt-high); color: white;">🗑</button>
                     </td>
                 </tr>
             `,

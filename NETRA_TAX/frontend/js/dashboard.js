@@ -5,14 +5,34 @@
 
 // Configuration
 const REFRESH_INTERVAL = 30000; // Refresh every 30 seconds
+// Plotly and Leaflet require resolved colors instead of CSS var() expressions.
+const chartPalette = getComputedStyle(document.body);
+const swatch = name => chartPalette.getPropertyValue('--nt-' + name).trim();
 const CHART_COLORS = {
-    primary: '#0F4C5C',      // Midnight Teal
-    secondary: '#FFB703',    // Signal Amber
-    danger: '#D62828',       // Alert Crimson
-    warning: '#F77F00',      // Deep Orange
-    success: '#2A9D8F',      // Secure Green
-    info: '#3A86FF',         // Cyber Blue
+    primary: swatch('navy'),
+    secondary: swatch('mint'),
+    danger: swatch('blue'),
+    warning: swatch('lime'),
+    success: swatch('green'),
+    info: swatch('green')
 };
+const riskSwatches = {
+    LOW: CHART_COLORS.success,
+    MEDIUM: CHART_COLORS.warning,
+    HIGH: CHART_COLORS.danger
+};
+
+function riskSliceColors() {
+    return [swatch('plot-high'), swatch('lime'), swatch('plot-low')];
+}
+
+// Restyle the existing slices in place so a theme switch keeps the legend selection.
+document.querySelector('.nt-theme')?.addEventListener('click', () => {
+    const pie = document.getElementById('riskDistributionChart');
+    if (pie?.data?.[0]?.type === 'pie') {
+        Plotly.restyle(pie, { 'marker.colors': [riskSliceColors()] }, [0]);
+    }
+});
 
 // Global state
 let dashboardState = {
@@ -169,25 +189,26 @@ function renderRiskDistributionChart(summary) {
         labels: ['High Risk', 'Medium Risk', 'Low Risk'],
         values: [high, medium, Math.max(0, low)],
         type: 'pie',
-        marker: { colors: [CHART_COLORS.danger, CHART_COLORS.warning, CHART_COLORS.success] },
+        marker: { colors: riskSliceColors() },
         hoverinfo: 'label+value+percent',
         hovertemplate: '<b>%{label}</b><br>Count: %{value}<br>Percentage: %{percent}<extra></extra>',
         textposition: 'inside',
-        textinfo: 'percent'
+        textinfo: 'percent',
+        insidetextfont: { color: [swatch('paper'), swatch('navy'), swatch('paper')] }
     }];
 
     const layout = {
         height: 300,
         margin: { l: 20, r: 20, t: 20, b: 20 },
-        font: { family: 'Inter, sans-serif', color: '#1A1A1A' },
+        font: { family: 'Inter, sans-serif', color: CHART_COLORS.primary },
         showlegend: true,
         legend: { orientation: 'v', y: 0.5, x: 1.0 },
         paper_bgcolor: 'transparent',
         plot_bgcolor: 'transparent',
         hoverlabel: {
-            bgcolor: 'white',
-            bordercolor: '#0F4C5C',
-            font: { family: 'Inter, sans-serif', size: 13, color: '#1A1A1A' }
+            bgcolor: swatch('paper'),
+            bordercolor: CHART_COLORS.success,
+            font: { family: 'Inter, sans-serif', size: 13, color: CHART_COLORS.primary }
         }
     };
 
@@ -207,16 +228,23 @@ async function renderFraudScoreDistributionFromAPI() {
         const layout = {
             ...fig.layout,
             paper_bgcolor: 'transparent',
-            plot_bgcolor: 'rgba(0,0,0,0.02)',
+            plot_bgcolor: 'transparent',
             hovermode: 'closest',
             hoverlabel: {
-                bgcolor: 'white',
-                bordercolor: '#0F4C5C',
-                font: { family: 'Inter, sans-serif', size: 13, color: '#1A1A1A' }
+                bgcolor: swatch('paper'),
+                bordercolor: CHART_COLORS.success,
+                font: { family: 'Inter, sans-serif', size: 13, color: CHART_COLORS.primary }
             }
         };
 
-        Plotly.newPlot(container, fig.data, layout, { responsive: true, displayModeBar: false });
+        // Retain the supplied bins and threshold positions, styling only their marks.
+        const traces = fig.data.map(trace => ({
+            ...trace, marker: { ...trace.marker, color: CHART_COLORS.info }
+        }));
+        if (layout.shapes) layout.shapes = layout.shapes.map(shape => ({
+            ...shape, line: { ...shape.line, color: CHART_COLORS.danger }
+        }));
+        Plotly.newPlot(container, traces, layout, { responsive: true, displayModeBar: false });
     } catch (e) {
         console.error('Risk distribution chart error:', e);
         container.innerHTML = '<div class="empty-state"><p>No data for risk distribution</p></div>';
@@ -239,14 +267,15 @@ async function renderCalendarHeatmapFromAPI() {
             hovertemplate: '<b>%{x}</b><br>Value: %{y:,.0f}<extra></extra>'
         };
         const layout = {
+            paper_bgcolor: 'transparent', plot_bgcolor: 'transparent',
             height: 300,
             margin: { l: 40, r: 20, t: 20, b: 60 },
             xaxis: { type: 'category' },
             hovermode: 'closest',
             hoverlabel: {
-                bgcolor: 'white',
-                bordercolor: '#3A86FF',
-                font: { family: 'Inter, sans-serif', size: 13, color: '#1A1A1A' }
+                bgcolor: swatch('paper'),
+                bordercolor: CHART_COLORS.info,
+                font: { family: 'Inter, sans-serif', size: 13, color: CHART_COLORS.primary }
             }
         };
         Plotly.newPlot(container, [trace], layout, { responsive: true, displayModeBar: false });
@@ -269,14 +298,15 @@ async function renderFraudRingBubbleFromAPI() {
             hovertemplate: '<b>Group size: %{x}</b><br>Count: %{y}<extra></extra>'
         };
         const layout = {
+            paper_bgcolor: 'transparent', plot_bgcolor: 'transparent',
             height: 300,
             xaxis: { title: 'Group size' },
             yaxis: { title: 'Count' },
             hovermode: 'closest',
             hoverlabel: {
-                bgcolor: 'white',
-                bordercolor: '#D62828',
-                font: { family: 'Inter, sans-serif', size: 13, color: '#1A1A1A' }
+                bgcolor: swatch('paper'),
+                bordercolor: CHART_COLORS.danger,
+                font: { family: 'Inter, sans-serif', size: 13, color: CHART_COLORS.primary }
             }
         };
         Plotly.newPlot(container, [trace], layout, { responsive: true, displayModeBar: false });
@@ -296,16 +326,20 @@ async function renderCentralityHeatmapFromAPI() {
             margin: { l: 60, r: 20, t: 20, b: 80 },
             hovermode: 'closest',
             hoverlabel: {
-                bgcolor: 'white',
-                bordercolor: '#0F4C5C',
-                font: { family: 'Inter, sans-serif', size: 13, color: '#1A1A1A' }
+                bgcolor: swatch('paper'),
+                bordercolor: CHART_COLORS.success,
+                font: { family: 'Inter, sans-serif', size: 13, color: CHART_COLORS.primary }
             }
         };
         // Merge with any existing layout from API
         const finalLayout = { ...layout, ...(res.layout || {}) };
         finalLayout.hoverlabel = layout.hoverlabel;
         finalLayout.hovermode = 'closest';
-        Plotly.newPlot(container, res.data, finalLayout, { responsive: true, displayModeBar: false });
+        finalLayout.paper_bgcolor = finalLayout.plot_bgcolor = 'transparent';
+        const traces = res.data.map(trace => trace.type === 'heatmap' ? {
+            ...trace, colorscale: [[0, CHART_COLORS.success], [0.5, CHART_COLORS.secondary], [1, CHART_COLORS.danger]]
+        } : trace);
+        Plotly.newPlot(container, traces, finalLayout, { responsive: true, displayModeBar: false });
     } catch (e) {
         console.error('Centrality heatmap error:', e);
         container.innerHTML = '<div class="empty-state"><p>No centrality data</p></div>';
@@ -336,9 +370,9 @@ async function renderTopSendersChart() {
                 font: { family: 'Inter, sans-serif', size: 11 },
                 hovermode: 'closest',
                 hoverlabel: {
-                    bgcolor: 'white',
-                    bordercolor: '#F77F00',
-                    font: { family: 'Inter, sans-serif', size: 13, color: '#1A1A1A' }
+                    bgcolor: swatch('paper'),
+                    bordercolor: CHART_COLORS.warning,
+                    font: { family: 'Inter, sans-serif', size: 13, color: CHART_COLORS.primary }
                 }
             };
 
@@ -347,7 +381,7 @@ async function renderTopSendersChart() {
                 const yValues = chartData.data[0].x || chartData.data[0].y;
                 chartData.data[0].marker = {
                     color: yValues,
-                    colorscale: [[0, '#FFB703'], [0.5, '#F77F00'], [1, '#D62828']],
+                    colorscale: [[0, CHART_COLORS.secondary], [0.5, CHART_COLORS.warning], [1, CHART_COLORS.danger]],
                     showscale: false
                 };
             }
@@ -386,9 +420,9 @@ async function renderTopReceiversChart() {
                 font: { family: 'Inter, sans-serif', size: 11 },
                 hovermode: 'closest',
                 hoverlabel: {
-                    bgcolor: 'white',
-                    bordercolor: '#3A86FF',
-                    font: { family: 'Inter, sans-serif', size: 13, color: '#1A1A1A' }
+                    bgcolor: swatch('paper'),
+                    bordercolor: CHART_COLORS.info,
+                    font: { family: 'Inter, sans-serif', size: 13, color: CHART_COLORS.primary }
                 }
             };
 
@@ -397,7 +431,7 @@ async function renderTopReceiversChart() {
                 const xValues = chartData.data[0].x;
                 chartData.data[0].marker = {
                     color: xValues,
-                    colorscale: [[0, '#0F4C5C'], [0.5, '#2A9D8F'], [1, '#3A86FF']],
+                    colorscale: [[0, swatch('mint')], [0.5, CHART_COLORS.info], [1, CHART_COLORS.danger]],
                     showscale: false
                 };
             }
@@ -433,7 +467,7 @@ async function loadAlerts() {
             const message = alert.message || 'Details not available';
             const timeStr = formatTimeAgo(alert.timestamp || new Date());
             const isHighRisk = alert.risk === 'high' || alert.severity === 'high';
-            const iconColor = isHighRisk ? '#ef4444' : '#f59e0b';
+            const iconColor = isHighRisk ? 'var(--nt-high)' : 'var(--nt-medium)';
             const icon = isHighRisk ? 'fa-bolt' : 'fa-exclamation-triangle';
 
             return `
@@ -778,12 +812,13 @@ async function loadFraudGauge() {
         if (data.error) throw new Error(data.error);
 
         const gaugeValue = data.gauge_value || 0;
-        const color = data.color || '#ef4444';
+        const level = String(data.level || '').toUpperCase();
+        const color = riskSwatches[level] || CHART_COLORS.warning;
 
         // Update value display
         if (valueDisplay) {
             valueDisplay.textContent = `${gaugeValue}%`;
-            valueDisplay.style.color = color;
+            valueDisplay.dataset.risk = level.toLowerCase();
         }
 
         // Create gauge using Plotly
@@ -792,18 +827,18 @@ async function loadFraudGauge() {
             mode: "gauge+number",
             value: gaugeValue,
             gauge: {
-                axis: { range: [0, 100], tickwidth: 1, tickcolor: "#334155" },
+                axis: { range: [0, 100], tickwidth: 1, tickcolor: CHART_COLORS.primary },
                 bar: { color: color },
-                bgcolor: "white",
+                bgcolor: swatch('paper'),
                 borderwidth: 2,
-                bordercolor: "#e2e8f0",
+                bordercolor: CHART_COLORS.secondary,
                 steps: [
-                    { range: [0, 30], color: "rgba(34, 197, 94, 0.2)" },
-                    { range: [30, 60], color: "rgba(245, 158, 11, 0.2)" },
-                    { range: [60, 100], color: "rgba(239, 68, 68, 0.2)" }
+                    { range: [0, 30], color: "rgba(0, 128, 76, 0.36)" },
+                    { range: [30, 60], color: "rgba(219, 230, 76, 0.42)" },
+                    { range: [60, 100], color: "rgba(30, 72, 143, 0.55)" }
                 ],
                 threshold: {
-                    line: { color: "#1e293b", width: 4 },
+                    line: { color: CHART_COLORS.primary, width: 4 },
                     thickness: 0.75,
                     value: gaugeValue
                 }
@@ -852,15 +887,7 @@ async function loadDataQuality() {
         // Update banner color based on status
         const banner = document.getElementById('dataQualityBanner');
         if (banner && data.color) {
-            if (data.status === 'excellent') {
-                banner.style.background = 'linear-gradient(135deg, #22c55e 0%, #16a34a 100%)';
-            } else if (data.status === 'good') {
-                banner.style.background = 'linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%)';
-            } else if (data.status === 'fair') {
-                banner.style.background = 'linear-gradient(135deg, #f59e0b 0%, #d97706 100%)';
-            } else {
-                banner.style.background = 'linear-gradient(135deg, #ef4444 0%, #dc2626 100%)';
-            }
+            banner.dataset.quality = ['excellent', 'good', 'fair'].includes(data.status) ? data.status : 'poor';
         }
     } catch (error) {
         console.error('Error loading data quality:', error);
@@ -904,7 +931,7 @@ async function loadGeographicMap() {
         container.style.overflow = 'hidden';
         container.style.zIndex = '1';
         container.style.display = 'block';
-        container.style.background = '#f0f4f8';
+        container.style.background = 'var(--nt-bg)';
 
         // Initialize fresh map instance bound to the container
         geoMap = L.map('geographicMap', { 
@@ -933,14 +960,14 @@ async function loadGeographicMap() {
         // Add markers for each location
         if (data.locations && data.locations.length > 0) {
             data.locations.forEach(loc => {
-                const color = loc.risk_level === 'high' ? '#ef4444' :
-                    loc.risk_level === 'medium' ? '#f59e0b' : '#22c55e';
+                const color = loc.risk_level === 'high' ? CHART_COLORS.danger :
+                    loc.risk_level === 'medium' ? CHART_COLORS.warning : CHART_COLORS.success;
                 const radius = Math.min(20, Math.max(8, loc.company_count / 5));
 
                 L.circleMarker([loc.lat, loc.lng], {
                     radius: radius,
                     fillColor: color,
-                    color: '#fff',
+                    color: swatch('paper'),
                     weight: 2,
                     opacity: 1,
                     fillOpacity: 0.7
@@ -1024,7 +1051,7 @@ async function loadWordCloud() {
 
         const colorScale = d3.scaleOrdinal()
             .domain(data.patterns.map(d => d.text))
-            .range(['#ef4444', '#f59e0b', '#3b82f6', '#22c55e', '#8b5cf6', '#ec4899', '#14b8a6', '#f97316']);
+            .range(['var(--nt-high)', 'var(--nt-link)', 'var(--nt-medium)', 'var(--nt-ink)', 'var(--nt-low)']);
 
         // Create word cloud layout
         const layout = d3.layout.cloud()
@@ -1087,22 +1114,28 @@ async function loadSankeyDiagram() {
             return;
         }
 
+        // Keep the risk classification from the API; only translate its legacy colors.
+        const nodeColors = {
+            '#ef4444': riskSwatches.HIGH,
+            '#f59e0b': riskSwatches.MEDIUM,
+            '#22c55e': riskSwatches.LOW
+        };
         const sankeyData = {
             type: "sankey",
             orientation: "h",
             node: {
                 pad: 15,
                 thickness: 20,
-                line: { color: "black", width: 0.5 },
+                line: { color: CHART_COLORS.primary, width: 0.5 },
                 label: data.nodes.map(n => n.name),
-                color: data.nodes.map(n => n.color),
+                color: data.nodes.map(n => nodeColors[n.color] || n.color),
                 hovertemplate: '<b>%{label}</b><br>Risk: %{value:.1%}<extra></extra>'
             },
             link: {
                 source: data.links.map(l => l.source),
                 target: data.links.map(l => l.target),
                 value: data.links.map(l => l.value),
-                color: data.links.map(l => l.color),
+                color: data.links.map(l => l.suspicious ? 'rgba(30,72,143,.6)' : 'rgba(0,128,76,.38)'),
                 hovertemplate: '<b>Transaction</b><br>From: %{source.label}<br>To: %{target.label}<br>Amount: ₹%{value:,.0f}<extra></extra>'
             }
         };
@@ -1114,9 +1147,9 @@ async function loadSankeyDiagram() {
             margin: { l: 10, r: 10, t: 10, b: 10 },
             paper_bgcolor: "transparent",
             hoverlabel: {
-                bgcolor: 'white',
-                bordercolor: '#F77F00',
-                font: { family: 'Inter, sans-serif', size: 12, color: '#1A1A1A' }
+                bgcolor: swatch('paper'),
+                bordercolor: CHART_COLORS.warning,
+                font: { family: 'Inter, sans-serif', size: 12, color: CHART_COLORS.primary }
             }
         };
 
@@ -1152,7 +1185,7 @@ async function loadFraudTrends() {
                 type: 'scatter',
                 mode: 'lines+markers',
                 name: 'Flagged invoices',
-                line: { color: '#ef4444', width: 3 },
+                line: { color: CHART_COLORS.danger, width: 3 },
                 marker: { size: 8 },
                 hovertemplate: '<b>%{x}</b><br>Flagged invoices: %{y:,}<extra></extra>'
             },
@@ -1162,7 +1195,7 @@ async function loadFraudTrends() {
                 type: 'scatter',
                 mode: 'lines',
                 name: 'Flagged share (%)',
-                line: { color: '#3b82f6', width: 2, dash: 'dot' },
+                line: { color: CHART_COLORS.info, width: 2, dash: 'dot' },
                 yaxis: 'y2',
                 hovertemplate: '<b>%{x}</b><br>Flagged share: %{y:.1f}%<extra></extra>'
             }
@@ -1181,9 +1214,9 @@ async function loadFraudTrends() {
             showlegend: true,
             hovermode: 'x unified',
             hoverlabel: {
-                bgcolor: 'white',
-                bordercolor: '#3b82f6',
-                font: { family: 'Inter, sans-serif', size: 13, color: '#1A1A1A' }
+                bgcolor: swatch('paper'),
+                bordercolor: CHART_COLORS.info,
+                font: { family: 'Inter, sans-serif', size: 13, color: CHART_COLORS.primary }
             }
         };
 
@@ -1270,7 +1303,7 @@ async function performAdvancedSearch() {
             tableHTML += '</tbody></table>';
             if (tableDiv) tableDiv.innerHTML = tableHTML;
         } else {
-            if (tableDiv) tableDiv.innerHTML = '<p style="text-align: center; padding: 20px; color: #64748b;">No companies found matching your criteria.</p>';
+            if (tableDiv) tableDiv.innerHTML = '<p style="text-align: center; padding: 20px; color: var(--nt-muted);">No companies found matching your criteria.</p>';
         }
 
         showNotification(`Found ${data.total} results`, 'success');

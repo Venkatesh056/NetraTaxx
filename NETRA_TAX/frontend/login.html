@@ -531,9 +531,122 @@
         }
     </style>
     <link rel="stylesheet" href="/css/workspace.css">
+    <link rel="stylesheet" href="/css/story.css">
+    <script>
+        // Flask serves this document at both the public home and the sign-in URLs.
+        if (location.pathname === '/' && location.hash !== '#signup' && !new URLSearchParams(location.search).has('client')) {
+            document.documentElement.classList.add('nt-home');
+            document.title = 'NetraTax | GST fraud intelligence';
+        }
+    </script>
+    <script defer src="/js/story.js"></script>
 </head>
 
 <body class="nt-auth" data-page="login">
+    <button type="button" class="nt-motion-key" hidden>Pause background motion</button>
+    <div class="journey">
+        <header class="journey-nav">
+            <a class="journey-mark" href="#home" aria-label="NetraTax home">
+                <svg viewBox="0 0 36 36" fill="none" aria-hidden="true">
+                    <path d="M2 18Q18-3 34 18Q18 39 2 18Z" stroke="currentColor" stroke-width="3"/>
+                    <circle cx="18" cy="18" r="7.6" fill="currentColor"/>
+                    <path d="M14.5 21v-4m3.5 4v-7m3.5 7v-5" stroke="white" stroke-width="1.7"/>
+                </svg>
+            </a>
+            <nav aria-label="Introduction">
+                <a href="#home" aria-current="location">Home</a>
+                <a href="#network">How it works</a>
+                <a href="#example">Case study</a>
+                <a href="#access">Access</a>
+            </nav>
+            <a class="journey-signin" href="/login">Sign in <span aria-hidden="true">↗</span></a>
+            <button type="button" class="journey-menu" aria-label="Toggle navigation" aria-expanded="false"><span></span><span></span></button>
+        </header>
+        <main>
+            <!-- The opening composition follows the supplied ai-runtime template. -->
+            <section id="home" class="journey-hero" aria-labelledby="welcome-title">
+                <div class="horizon-media" data-clip="horizon" aria-hidden="true"></div>
+                <div class="hero-copy">
+                    <div class="hero-badge">
+                        <span class="hero-symbols" aria-hidden="true">
+                            <svg viewBox="0 0 24 24"><path d="M5 3h10l4 4v14H5zM14 3v6h5M9 12h6m-6 4h4"/></svg>
+                            <svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="3"/><circle cx="5" cy="18" r="3"/><circle cx="19" cy="18" r="3"/><path d="m10 8-4 7m8-7 4 7M8 18h8"/></svg>
+                            <svg viewBox="0 0 24 24"><path d="M12 2 4 5v6q0 7 8 11 8-4 8-11V5Zm-4 9 3 3 5-6"/></svg>
+                        </span>
+                        <strong>NetraTax</strong><span class="badge-dot"></span>GST intelligence
+                    </div>
+                    <h1 id="welcome-title"><span>See beyond</span> <span>the invoice.</span></h1>
+                    <p>Follow the trail of GST invoices across companies. Find circular trades and see which connections need a closer look.</p>
+                    <a class="journey-cta" href="/login#signup">Get started <span aria-hidden="true">↗</span></a>
+                </div>
+                <div class="hero-stats" role="group" aria-label="NetraTax sample dataset">
+                    <div><svg viewBox="0 0 24 24"><path d="M3 21h18M5 21V3h10v18m0-12h4v12M8 7h1m2 0h1m-4 4h1m2 0h1m-4 4h1m2 0h1"/></svg><strong>1,000</strong><span>Sample companies</span></div>
+                    <div><svg viewBox="0 0 24 24"><path d="M5 2h14v20l-3.5-2-3.5 2-3.5-2L5 22zM9 7h6m-6 4h6m-6 4h3"/></svg><strong>5,000</strong><span>Sample invoices</span></div>
+                    <div><svg viewBox="0 0 24 24"><path d="M9 15l6-6M8 10l-3 3a4 4 0 0 0 6 6l3-3m2-2 3-3a4 4 0 0 0-6-6l-3 3"/></svg><strong>4,980</strong><span>Trading links</span></div>
+                    <div><svg viewBox="0 0 24 24"><path d="M20 10q0 6-8 12-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg><strong>5</strong><span>Locations</span></div>
+                </div>
+                <a href="#network" class="journey-scroll" aria-label="Scroll to see how it works">↓</a>
+            </section>
+            <section id="network" class="network-story" aria-label="How NetraTax works">
+                <div class="network-stage">
+                    <canvas class="story-graph" aria-hidden="true"></canvas>
+                    <div class="graph-caption" aria-hidden="true"><span></span>Illustrative network</div>
+                    <nav class="chapter-marks" aria-label="Network chapters">
+                        <a href="#invoices" aria-label="Chapter 1, invoices" aria-current="step">01</a>
+                        <a href="#connections" aria-label="Chapter 2, connections">02</a>
+                        <a href="#review" aria-label="Chapter 3, review">03</a>
+                    </nav>
+                </div>
+                <div class="network-chapters">
+                    <article id="invoices">
+                        <span class="story-kicker">01 &nbsp; / &nbsp; The invoice</span>
+                        <h2>Start with <em>one sale.</em></h2>
+                        <p>Company A sells to Company B. Their invoice gives us a direction, a date and an amount. Upload your company and invoice files to draw that first link.</p>
+                        <a href="#connections">Connect the companies <span>↓</span></a>
+                    </article>
+                    <article id="connections">
+                        <span class="story-kicker">02 &nbsp; / &nbsp; The network</span>
+                        <h2>Follow the <em>next buyer.</em></h2>
+                        <p>Now B sells to C. In a spreadsheet these sales could sit thousands of rows apart. On a graph they share a company. NetraTax uses those connections to assess risk.</p>
+                        <a href="#review">Follow the trail <span>↓</span></a>
+                    </article>
+                    <article id="review">
+                        <span class="story-kicker">03 &nbsp; / &nbsp; The signal</span>
+                        <h2>The trail <em>circles back.</em></h2>
+                        <p>When C sells back to A, the three companies form a loop. A loop can occur in legitimate trade. It gives a reviewer a reason to check the underlying invoices.</p>
+                        <a href="#example">Inspect the example <span>↓</span></a>
+                    </article>
+                </div>
+            </section>
+            <section id="example" class="case-story" aria-labelledby="example-title">
+                <div class="signal-media" data-clip="signal" aria-hidden="true"></div>
+                <div class="case-copy">
+                    <span class="story-kicker">Case study &nbsp; / &nbsp; Illustrative data</span>
+                    <h2 id="example-title">Three sales.<br><em>One question.</em></h2>
+                    <p>Three invoices for nearly the same amount bring the trade back to its starting point in three days. Did the goods move with them?</p>
+                </div>
+                <div class="case-ledger">
+                    <h3>Invoice trail</h3>
+                    <p>Select a sale to review it.</p>
+                    <div class="ledger-items">
+                        <button type="button" aria-pressed="true"><span>12 May</span><b>A → B</b><strong>₹1,00,000</strong></button>
+                        <button type="button" aria-pressed="false"><span>13 May</span><b>B → C</b><strong>₹1,01,000</strong></button>
+                        <button type="button" aria-pressed="false"><span>14 May</span><b>C → A</b><strong>₹1,02,000</strong></button>
+                    </div>
+                    <p class="case-finding" aria-live="polite">A issues the first invoice. Check the item description and quantity against the delivery record.</p>
+                </div>
+            </section>
+            <section class="access-story" id="access" aria-labelledby="access-title">
+                <span class="story-kicker">NetraTax &nbsp; / &nbsp; GST intelligence</span>
+                <h2 id="access-title">Explore your <em>own network.</em></h2>
+                <p>Sign in to review company risk and explore reports. Analysts and admins can also upload new records.</p>
+                <div><a class="journey-cta" href="/login">Sign in <span aria-hidden="true">↗</span></a><a href="/login#signup">Create account</a></div>
+                <a class="journey-top" href="#home">Back to top ↑</a>
+            </section>
+        </main>
+    </div>
+    <div class="auth-sky" data-clip="orbit" aria-hidden="true"></div>
+    <a href="/" class="return-home" aria-label="Back to NetraTax home">← <span>Home</span></a>
     <div class="login-container">
         <div class="login-card">
             <div class="login-header">

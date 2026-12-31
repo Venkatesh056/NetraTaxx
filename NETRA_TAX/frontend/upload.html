@@ -29,7 +29,7 @@
         }
         
         .upload-card h3 {
-            color: var(--primary-color, #0F4C5C);
+            color: var(--primary-color, var(--nt-navy));
             margin-bottom: 16px;
             display: flex;
             align-items: center;
@@ -41,11 +41,11 @@
         }
         
         .drop-zone {
-            border: 2px dashed #bdc3c7;
+            border: 2px dashed var(--nt-field);
             border-radius: 12px;
             padding: 32px;
             text-align: center;
-            background-color: #f9f9f9;
+            background-color: var(--nt-bg);
             cursor: pointer;
             transition: all 300ms ease-in-out;
             margin-bottom: 16px;
@@ -62,22 +62,22 @@
         }
         
         .drop-zone.has-file {
-            border-color: #2A9D8F;
+            border-color: var(--nt-low);
             background-color: rgba(42, 157, 143, 0.05);
         }
         
         .drop-zone .icon {
             font-size: 48px;
             margin-bottom: 12px;
-            color: #bdc3c7;
+            color: var(--nt-field);
         }
         
         .drop-zone.has-file .icon {
-            color: #2A9D8F;
+            color: var(--nt-low);
         }
         
         .file-info {
-            background: #f8f9fa;
+            background: var(--nt-bg);
             padding: 12px 16px;
             border-radius: 8px;
             display: none;
@@ -95,7 +95,7 @@
         
         .file-info .filename {
             font-weight: 600;
-            color: var(--primary-color, #0F4C5C);
+            color: var(--primary-color, var(--nt-navy));
         }
         
         .status-message {
@@ -108,15 +108,15 @@
         .status-message.success {
             display: block;
             background: rgba(42, 157, 143, 0.1);
-            border-left: 4px solid #2A9D8F;
-            color: #2A9D8F;
+            border-left: 4px solid var(--nt-low);
+            color: var(--nt-low);
         }
         
         .status-message.error {
             display: block;
             background: rgba(231, 76, 60, 0.1);
-            border-left: 4px solid #e74c3c;
-            color: #e74c3c;
+            border-left: 4px solid var(--nt-high);
+            color: var(--nt-high);
         }
         
         .combined-upload {
@@ -133,7 +133,7 @@
             gap: 16px;
             margin-bottom: 24px;
             padding: 16px;
-            background: #f8f9fa;
+            background: var(--nt-bg);
             border-radius: 8px;
         }
         
@@ -155,7 +155,7 @@
         
         .summary-item.companies .icon {
             background: rgba(15, 76, 92, 0.1);
-            color: var(--primary-color, #0F4C5C);
+            color: var(--primary-color, var(--nt-navy));
         }
         
         .summary-item.invoices .icon {
@@ -164,7 +164,7 @@
         }
         
         .btn-process {
-            background: linear-gradient(135deg, #2A9D8F, #34b8a8);
+            background: var(--nt-band);
             color: white;
             border: none;
             padding: 16px 32px;
@@ -202,14 +202,14 @@
         
         .progress-bar {
             height: 8px;
-            background: #ecf0f1;
+            background: var(--nt-line);
             border-radius: 4px;
             overflow: hidden;
         }
         
         .progress-bar .fill {
             height: 100%;
-            background: linear-gradient(90deg, var(--primary-color, #0F4C5C), var(--secondary-color, #FFB703));
+            background: linear-gradient(90deg, var(--nt-green), var(--nt-link));
             width: 0%;
             transition: width 0.3s ease;
         }
@@ -240,15 +240,15 @@
             <!-- Companies CSV Upload -->
             <div class="upload-card">
                 <h3><span data-nt-icon="building" aria-hidden="true"></span> Companies Data</h3>
-                <p style="color: #666; margin-bottom: 16px; font-size: 14px;">
+                <p style="color: var(--nt-muted); margin-bottom: 16px; font-size: 14px;">
                     Required columns: company_id, registration_date, location, turnover, is_fraud<br>
-                    <span style="color: #2A9D8F;">Accepts: CSV, Excel (.xlsx, .xls)</span>
+                    <span style="color: var(--nt-low);">Accepts: CSV, Excel (.xlsx, .xls)</span>
                 </p>
                 
                 <div class="drop-zone" id="companiesDropZone">
                     <div class="icon"><span data-nt-icon="building" aria-hidden="true"></span></div>
                     <h4>Drag & drop companies file here</h4>
-                    <p style="color: #888; font-size: 14px;">or click to browse (CSV, Excel)</p>
+                    <p style="color: var(--nt-muted); font-size: 14px;">or click to browse (CSV, Excel)</p>
                     <input type="file" id="companiesInput" accept=".csv,.xlsx,.xls" style="display: none">
                 </div>
                 
@@ -263,15 +263,15 @@
             <!-- Invoices CSV Upload -->
             <div class="upload-card">
                 <h3><span data-nt-icon="invoice" aria-hidden="true"></span> Invoices Data</h3>
-                <p style="color: #666; margin-bottom: 16px; font-size: 14px;">
+                <p style="color: var(--nt-muted); margin-bottom: 16px; font-size: 14px;">
                     Required columns: invoice_id, seller_id, buyer_id, amount, date, itc_claimed<br>
-                    <span style="color: #2A9D8F;">Accepts: CSV, Excel (.xlsx, .xls)</span>
+                    <span style="color: var(--nt-low);">Accepts: CSV, Excel (.xlsx, .xls)</span>
                 </p>
                 
                 <div class="drop-zone" id="invoicesDropZone">
                     <div class="icon"><span data-nt-icon="invoice" aria-hidden="true"></span></div>
                     <h4>Drag & drop invoices file here</h4>
-                    <p style="color: #888; font-size: 14px;">or click to browse (CSV, Excel)</p>
+                    <p style="color: var(--nt-muted); font-size: 14px;">or click to browse (CSV, Excel)</p>
                     <input type="file" id="invoicesInput" accept=".csv,.xlsx,.xls" style="display: none">
                 </div>
                 
@@ -286,7 +286,7 @@
 
         <!-- Combined Upload Section -->
         <div class="combined-upload">
-            <h3 style="margin-bottom: 16px; color: var(--primary-color, #0F4C5C);">
+            <h3 style="margin-bottom: 16px; color: var(--primary-color, var(--nt-navy));">
                 <span data-nt-icon="upload" aria-hidden="true"></span> Upload & Process Data
             </h3>
             
@@ -295,14 +295,14 @@
                     <div class="icon"><span data-nt-icon="building" aria-hidden="true"></span></div>
                     <div>
                         <strong>Companies File</strong>
-                        <p id="companiesSummary" style="color: #888; font-size: 14px;">No file selected</p>
+                        <p id="companiesSummary" style="color: var(--nt-muted); font-size: 14px;">No file selected</p>
                     </div>
                 </div>
                 <div class="summary-item invoices">
                     <div class="icon"><span data-nt-icon="invoice" aria-hidden="true"></span></div>
                     <div>
                         <strong>Invoices File</strong>
-                        <p id="invoicesSummary" style="color: #888; font-size: 14px;">No file selected</p>
+                        <p id="invoicesSummary" style="color: var(--nt-muted); font-size: 14px;">No file selected</p>
                     </div>
                 </div>
             </div>
@@ -324,7 +324,7 @@
                     <i class="fas fa-cloud-upload-alt"></i>
                     Upload Files & Train Model
                 </button>
-                <button class="btn-process" id="cancelBtn" onclick="cancelProcessing()" disabled style="flex: 1; background: linear-gradient(135deg, #e74c3c, #c0392b); display: none;">
+                <button class="btn-process" id="cancelBtn" onclick="cancelProcessing()" disabled style="flex: 1; background: var(--nt-blue); display: none;">
                     <i class="fas fa-times-circle"></i>
                     Cancel Processing
                 </button>
@@ -350,7 +350,7 @@
                     </thead>
                     <tbody id="uploadsTable">
                         <tr>
-                            <td colspan="5" class="text-center" style="padding: 40px; color: #888;">
+                            <td colspan="5" class="text-center" style="padding: 40px; color: var(--nt-muted);">
                                 Loading data status...
                             </td>
                         </tr>
@@ -605,7 +605,7 @@
                 if (stats && stats.total_companies > 0) {
                     tbody.innerHTML = `
                         <tr>
-                            <td><span style="color: #2A9D8F; font-weight: 600;"><i class="fas fa-check-circle"></i> Active</span></td>
+                            <td><span style="color: var(--nt-low); font-weight: 600;"><i class="fas fa-check-circle"></i> Active</span></td>
                             <td><strong>${stats.total_companies.toLocaleString()}</strong></td>
                             <td><strong>${stats.total_invoices ? stats.total_invoices.toLocaleString() : 'N/A'}</strong></td>
                             <td>${stats.total_edges ? stats.total_edges.toLocaleString() : 'N/A'}</td>
@@ -615,7 +615,7 @@
                 } else {
                     tbody.innerHTML = `
                         <tr>
-                            <td colspan="5" class="text-center" style="padding: 40px; color: #888;">
+                            <td colspan="5" class="text-center" style="padding: 40px; color: var(--nt-muted);">
                                 No data loaded yet. Upload companies and invoices CSV files to start.
                             </td>
                         </tr>
@@ -625,7 +625,7 @@
                 console.error('Error loading data status:', error);
                 document.getElementById('uploadsTable').innerHTML = `
                     <tr>
-                        <td colspan="5" class="text-center" style="padding: 40px; color: #e74c3c;">
+                        <td colspan="5" class="text-center" style="padding: 40px; color: var(--nt-high);">
                             Could not connect to backend. Make sure the server is running.
                         </td>
                     </tr>
