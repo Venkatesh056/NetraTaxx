@@ -1,8 +1,10 @@
 @echo off
 setlocal
-cd /d "%~dp0tax-fraud-gnn"
-if not exist "..\big\Scripts\python.exe" (
-    echo Missing big virtual environment. See docs\RUN_NETRA.md.
+cd /d "%~dp0"
+set "PYTHON=backend\.venv\Scripts\python.exe"
+if not exist "%PYTHON%" (
+    echo Missing local Python environment. See docs\RUN_NETRA.md.
     exit /b 1
 )
-"..\big\Scripts\python.exe" -X utf8 app.py
+"%PYTHON%" -B -X utf8 backend\app.py
+exit /b %errorlevel%

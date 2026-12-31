@@ -8,10 +8,19 @@ secrets.toml
 **/.streamlit/secrets.toml
 
 # Local encryption key, account store and upload database
-/tax-fraud-gnn/data/secure/key.key
-/tax-fraud-gnn/data/users.json
-/tax-fraud-gnn/data/uploads/db.sqlite3
-/tax-fraud-gnn/data/uploads/db.sqlite3-*
+/data/secure/
+/data/users.json
+/data/uploads/
+/data/logs/
+/data/temp_graphs/
+/datasets/generated/
+/docs/reports/private/
+/archive/local-history/
+/archive/react-client/node_modules/
+/archive/react-client/dist/
+/frontend/static/react/
+*.egg-info/
+.pytest_cache/
 
 # Python Cache
 __pycache__/

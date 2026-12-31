@@ -1,20 +1,23 @@
 # NetraTax
 
-[How to run NetraTax and what each file does](docs/PROJECT_GUIDE.md)
+Open `C:\OG TAX\GNN_DONE` as the project root in your editor. Start the website and its API together from PowerShell.
 
-Run `.\start_backend.bat` in PowerShell from this folder, then open [NetraTax](http://127.0.0.1:5000).
+```powershell
+Set-Location 'C:\OG TAX\GNN_DONE'
+.\start_backend.bat
+```
 
-See the [run guide](docs/RUN_NETRA.md) for accounts, datasets and tests, or browse the [documentation index](docs/README.md).
+Open [NetraTax](http://127.0.0.1:5000/) when Flask is ready. Press **Ctrl+C** to stop it.
 
-| Location | Contents |
+| Folder | What belongs here |
 | --- | --- |
-| `tax-fraud-gnn/` | Flask application, model, training, evaluation, tests and optional React client |
-| `NETRA_TAX/` | Dashboard pages and optional ASGI entry point |
-| `new_datasets/` | Sample upload batches and dataset generators |
-| `chatbot/` | Standalone chatbot and its sample data |
-| `scripts/` | Standalone demos, legacy diagnostics and status report generator |
-| `artifacts/legacy-graph/` | Earlier graph exports kept separately from the active model |
-| `logs/` | Local server logs |
-| `big/` | Local Python environment |
+| [frontend](frontend/) | Dashboard pages, JavaScript, styles, images, motion clips and shared static files |
+| [backend](backend/) | Flask app, model code, tests, optional ASGI entry point and local Python environment |
+| [models](models/) | Serving and fallback model weights |
+| [data](data/) | Raw, processed and accumulated records, graph cache and private runtime state |
+| [datasets](datasets/) | Shared sample CSVs and ten upload batches |
+| [scripts](scripts/) | Additional launchers, dataset generators, checks and graph demo |
+| [docs](docs/README.md) | Setup instructions, file reference, reports and historical documentation |
+| [archive](archive/README.md) | Earlier clients, diagnostics, graph exports and local recovery files |
 
-The two root CSV files support standalone loaders that read from the working directory. The dashboard uses the data under `tax-fraud-gnn/data/`.
+Use [the setup guide](docs/RUN_NETRA.md) for a fresh environment and [the file reference](docs/PROJECT_GUIDE.md) to find individual files. The [cleanup report](docs/reports/PROJECT_FOLDER_AUDIT.md) explains which uploaded files now share storage.

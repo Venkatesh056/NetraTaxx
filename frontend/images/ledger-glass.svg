@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <defs>
+    <linearGradient id="ice" x2=".85" y2="1">
+      <stop stop-color="#f6f7ed"/><stop offset=".2" stop-color="#9ce2ff"/>
+      <stop offset=".55" stop-color="#58b1fa" stop-opacity=".7"/>
+      <stop offset=".78" stop-color="#1e488f" stop-opacity=".85"/>
+      <stop offset="1" stop-color="#9af8ee"/>
+    </linearGradient>
+    <linearGradient id="edge">
+      <stop stop-color="#214faf"/><stop offset=".13" stop-color="#58b5ff"/>
+      <stop offset=".46" stop-color="#204186"/><stop offset=".53" stop-color="#a3eaff"/>
+      <stop offset=".64" stop-color="#2f67af"/><stop offset="1" stop-color="#76e0ff"/>
+    </linearGradient>
+    <linearGradient id="spring" x2=".82" y2="1">
+      <stop stop-color="#f6f7ed"/><stop offset=".26" stop-color="#eef987"/>
+      <stop offset=".53" stop-color="#dbe64c" stop-opacity=".94"/>
+      <stop offset=".89" stop-color="#00804c"/><stop offset="1" stop-color="#aaffb8"/>
+    </linearGradient>
+    <linearGradient id="mint" x2=".6" y2="1">
+      <stop stop-color="#f6f7ed"/><stop offset=".3" stop-color="#89ffc6"/>
+      <stop offset=".74" stop-color="#008872"/><stop offset="1" stop-color="#70ecaf"/>
+    </linearGradient>
+    <linearGradient id="shine" x2=".6" y2="1">
+      <stop stop-color="white" stop-opacity=".95"/><stop offset=".55" stop-color="white" stop-opacity=".15"/>
+      <stop offset=".56" stop-color="white" stop-opacity="0"/><stop offset="1" stop-color="white" stop-opacity=".28"/>
+    </linearGradient>
+    <radialGradient id="orb" cx=".3" cy=".2" r=".87">
+      <stop stop-color="white"/><stop offset=".36" stop-color="#9bcfff"/>
+      <stop offset=".85" stop-color="#1e488f"/><stop offset="1" stop-color="#79baf2"/>
+    </radialGradient>
+    <radialGradient id="bead" cx=".29" cy=".21" r=".84">
+      <stop stop-color="white"/><stop offset=".32" stop-color="#eff989"/>
+      <stop offset=".65" stop-color="#a5dc59"/><stop offset=".96" stop-color="#00804c"/>
+    </radialGradient>
+    <path id="face" d="M10 26Q5 23 11 20L44 5Q50 2 56 5L89 20Q95 23 90 26L56 43Q50 46 44 43Z"/>
+    <path id="side" d="M8 23V31Q8 33 12 35L44 51Q50 54 56 51L88 35Q92 33 92 31V23L50 40Z"/>
+    <g id="sheet" stroke="#d5faff" stroke-width=".9">
+      <use href="#side" fill="url(#edge)"/>
+      <use href="#face" fill="url(#ice)"/>
+      <use href="#face" fill="url(#shine)" opacity=".58"/>
+    </g>
+    <path id="prism" d="M36 17Q43 4 52 15L86 67Q95 81 80 84L16 90Q3 91 8 76Z"/>
+    <path id="badge" d="M43 6Q59 16 78 13L78 46Q78 70 45 94Q9 83 9 52L9 24Q28 20 43 6Z"/>
+    <g id="linked">
+      <path d="M19 69L48 20L84 63L53 83L19 69L84 63M48 20L53 83" fill="none" stroke="url(#ice)" stroke-width="5" stroke-linejoin="round"/>
+      <path d="M19 67L48 18L84 61L53 81L19 67L84 61M48 18L53 81" fill="none" stroke="#dcfcff" stroke-width="1.1"/>
+    </g>
+  </defs>
+  <symbol id="ledger" viewBox="0 0 100 100">
+    <use href="#sheet" y="42" opacity=".9"/>
+    <use href="#sheet" y="22"/>
+    <use href="#side" y="2" fill="#067c70" stroke="#78ffdf"/>
+    <use href="#face" y="2" fill="url(#mint)" stroke="#e8fffd"/>
+    <path d="M30 22L52 12M39 27L60 17M48 31L61 25" fill="none" stroke="#f6f7ed" stroke-width="3" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="warning" viewBox="0 0 100 100">
+    <use href="#prism" x="8" y="-5" fill="url(#edge)" stroke="#89d0ff" stroke-width="2"/>
+    <use href="#prism" fill="url(#ice)" stroke="#d6f5ff" stroke-width="1.7"/>
+    <use href="#prism" fill="url(#shine)" opacity=".64"/>
+    <path d="M43 23L78 75L17 81Z" stroke="#ceeaff" stroke-opacity=".5" fill="#1e488f" fill-opacity=".28"/>
+    <path d="M44 39L45 57" stroke="white" stroke-linecap="round" stroke-width="8"/>
+    <circle cx="46" cy="69" r="4.5" fill="#f6f7ed"/>
+  </symbol>
+  <symbol id="shield" viewBox="0 0 100 100">
+    <use href="#badge" x="11" y="-2" fill="url(#mint)" stroke="#ceffa9"/>
+    <use href="#badge" fill="url(#spring)" stroke="#f8ffe4" stroke-width="1.4"/>
+    <path d="M44 17L45 84Q17 73 17 49V31Q33 27 44 17Z" fill="url(#shine)"/>
+    <path d="M44 17Q56 23 70 21L70 47Q68 64 45 84Z" fill="#176b52" fill-opacity=".23"/>
+    <path d="M44 17Q56 23 70 21V47Q68 64 45 84Q17 73 17 49V31Q33 27 44 17Z" stroke="#feffef" stroke-opacity=".68" stroke-width="1.4" fill="none"/>
+    <path d="M44 34V54" stroke="#16495c" stroke-linecap="round" stroke-width="6"/>
+    <circle cx="44" cy="64" r="3.5" fill="#16495c"/>
+  </symbol>
+  <symbol id="network" viewBox="0 0 100 100">
+    <use href="#linked"/>
+    <g stroke="#cdf4ff" stroke-width="1">
+      <circle cx="19" cy="68" r="13" fill="url(#orb)"/>
+      <circle cx="84" cy="62" r="11" fill="url(#orb)"/>
+      <circle cx="53" cy="82" r="10" fill="url(#mint)"/>
+      <circle cx="48" cy="20" r="15" fill="url(#bead)"/>
+    </g>
+  </symbol>
+  <symbol id="verified" viewBox="0 0 100 100">
+    <use href="#badge" x="11" y="-2" fill="url(#edge)" stroke="#bcffe2"/>
+    <use href="#badge" fill="url(#mint)" stroke="#c1ffe9" stroke-width="1.5"/>
+    <use href="#badge" fill="url(#shine)" opacity=".5"/>
+    <path d="M27 51L40 60L61 34" stroke="#f6f7ed" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="7"/>
+  </symbol>
+  <symbol id="document" viewBox="0 0 100 100">
+    <path d="M29 11L89 5V76L29 89Z" fill="url(#mint)" stroke="#e8ffea"/>
+    <path d="M14 23L73 14V84L14 96Z" fill="url(#ice)" stroke="#d3fcff" stroke-width="1.5"/>
+    <path d="M14 23L73 14V84L14 96Z" fill="url(#shine)"/>
+    <path d="M27 40L59 35M27 51L59 46M27 62L45 59" fill="none" stroke="#f6f7ed" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="72" cy="74" r="16" fill="url(#spring)" stroke="#f6f7ed"/>
+    <path d="M65 73L70 78L79 67" stroke="#004841" fill="none" stroke-width="3" stroke-linecap="round"/>
+  </symbol>
+</svg>

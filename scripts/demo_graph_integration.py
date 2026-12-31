@@ -7,8 +7,8 @@ from pathlib import Path
 import pandas as pd
 
 # Add paths
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tax-fraud-gnn"))
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tax-fraud-gnn" / "src"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "backend"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "backend" / "src"))
 
 from graph_construction.build_graph import GraphBuilder
 from datetime import datetime
@@ -16,14 +16,14 @@ from datetime import datetime
 
 def demo_hetero_graph_with_datasets():
     """
-    Demonstrate building heterogeneous graph from new_datasets
+    Demonstrate building heterogeneous graph from datasets
     """
     print("=" * 70)
     print("HETEROGENEOUS GRAPH CONSTRUCTION DEMO")
     print("=" * 70)
     
     # Load dataset 01
-    datasets_path = Path(__file__).resolve().parents[1] / "new_datasets"
+    datasets_path = Path(__file__).resolve().parents[1] / "datasets"
     companies_path = datasets_path / "dataset_01_companies_complete.csv"
     invoices_path = datasets_path / "dataset_01_invoices.csv"
     
@@ -40,7 +40,7 @@ def demo_hetero_graph_with_datasets():
     
     # Build heterogeneous graph
     # Create a temporary output directory
-    temp_output = Path(__file__).resolve().parents[1] / "temp_graphs"
+    temp_output = Path(__file__).resolve().parents[1] / "data" / "temp_graphs"
     temp_output.mkdir(exist_ok=True)
     
     builder = GraphBuilder(processed_data_path=str(temp_output))
@@ -111,7 +111,7 @@ def demo_homogeneous_fallback():
     print("HOMOGENEOUS GRAPH (BACKWARD COMPATIBILITY)")
     print("=" * 70)
     
-    datasets_path = Path(__file__).resolve().parents[1] / "new_datasets"
+    datasets_path = Path(__file__).resolve().parents[1] / "datasets"
     companies_path = datasets_path / "dataset_01_companies_complete.csv"
     
     companies = pd.read_csv(companies_path)
@@ -127,7 +127,7 @@ def demo_homogeneous_fallback():
     
     print(f"\n🔨 Building homogeneous graph (existing method)...")
     # Use temp directory
-    temp_output = Path(__file__).resolve().parents[1] / "temp_graphs"
+    temp_output = Path(__file__).resolve().parents[1] / "data" / "temp_graphs"
     builder = GraphBuilder(processed_data_path=str(temp_output))
     G = builder.build_networkx_graph(companies, mock_invoices)
     data, node_list, node_to_idx = builder.networkx_to_pytorch_geometric(G, companies)
