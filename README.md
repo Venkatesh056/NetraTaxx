@@ -1,23 +1,63 @@
 # NetraTax
 
-Open `C:\OG TAX\GNN_DONE` as the project root in your editor. Start the website and its API together from PowerShell.
+**See beyond the invoice.**
 
-```powershell
-Set-Location 'C:\OG TAX\GNN_DONE'
-.\start_backend.bat
+GST fraud rarely sits in one row. It hides in the trail: shell companies, circular trades, and ITC claims that only make sense when you follow who sold to whom.
+
+NetraTax turns company and invoice files into a living trading graph, scores every firm with a Graph Attention Network, and gives investigators one workspace to move from a risk score to the invoices behind it.
+
+<p align="center">
+  <img src="frontend/static/images/logo.png" alt="NetraTax" width="96">
+</p>
+
+**A score is a lead. The graph is the proof trail.**
+
+---
+
+## The problem in one picture
+
+```text
+A → B → C → A
 ```
 
-Open [NetraTax](http://127.0.0.1:5000/) when Flask is ready. Press **Ctrl+C** to stop it.
+Three invoices. Three days. Almost the same amount. In a spreadsheet they look unrelated. On a graph they form a loop. NetraTax is built to surface that loop, rank the companies inside it, and hand a reviewer the next check.
 
-| Folder | What belongs here |
+---
+
+| Screen | What it does |
 | --- | --- |
-| [frontend](frontend/) | Dashboard pages, JavaScript, styles, images, motion clips and shared static files |
-| [backend](backend/) | Flask app, model code, tests, optional ASGI entry point and local Python environment |
-| [models](models/) | Serving and fallback model weights |
-| [data](data/) | Raw, processed and accumulated records, graph cache and private runtime state |
-| [datasets](datasets/) | Shared sample CSVs and ten upload batches |
-| [scripts](scripts/) | Additional launchers, dataset generators, checks and graph demo |
-| [docs](docs/README.md) | Setup instructions, file reference, reports and historical documentation |
-| [archive](archive/README.md) | Earlier clients, diagnostics, graph exports and local recovery files |
+| **Landing** | Tells the story: one sale, the next buyer, a trail that circles back. Sign in or create an account. |
+| **Dashboard** | System risk gauge, high-risk counts, maps, Sankey flow, heatmaps, alerts, search, and a built-in assistant. |
+| **Upload** | Drop company + invoice CSV/Excel files. The graph rebuilds and the model retrains. Cancel and rollback are supported. |
+| **Fraud Analysis** | Filter companies by score, location, and ID. Open a firm to see turnover, invoice volume, and risk. |
+| **Network Graph** | Centre any GSTIN, walk 1–3 hops, zoom the network, and inspect a node. |
+| **Invoices** | Search seller–buyer rows. Invoice risk is the average of both companies’ scores. Open `/invoices`. |
+| **Reports** | One-page PDFs: comprehensive, executive, or network. View, download, or delete. |
+| **AI Assistant** | Ask about high-risk firms, ITC anomalies, and live dataset stats. Grok or Groq, with graph context. |
+| **Admin** | Administrator-only console. Dataset reset is admin-only. Uploads need analyst or admin. |
 
-Use [the setup guide](docs/RUN_NETRA.md) for a fresh environment and [the file reference](docs/PROJECT_GUIDE.md) to find individual files. The [cleanup report](docs/reports/PROJECT_FOLDER_AUDIT.md) explains which uploaded files now share storage.
+Roles: `user` reviews. `analyst` uploads. `admin` resets data and opens Administration.
+
+---
+
+## How the model sees the market
+
+Each **company is a node**. Each **invoice is a directed edge**.
+
+The serving model is a **4-layer GAT with 8 attention heads**. Attention lets a company weigh its trading partners differently, which is exactly what circular and shell patterns require.
+
+Each company is described by 12 signals, including turnover, invoice volume, unique buyers and sellers, circular-trading score, round-amount ratio, and buyer concentration.
+
+Live weights: `models/netra_gat_v1.pt`
+
+---
+
+**NetraTax prioritises review. It does not replace invoice verification.**
+
+---
+
+## Stack
+
+**PyTorch Geometric GAT · Flask · NetworkX · Plotly · D3.js · Leaflet · pandas**
+
+Repo: [github.com/Venkatesh056/NetraTaxx](https://github.com/Venkatesh056/NetraTaxx)
